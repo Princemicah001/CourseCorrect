@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course | Admin Management Console</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00875a;
+            --primary-hover: #006644;
+            --dark: #091e42;
+            --muted: #5e6c84;
+            --line: #dfe1e6;
+            --soft: #f4f5f7;
+            --card: #ffffff;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --danger: #de350b;
+            --danger-bg: #ffe6e6;
+            --warning: #b45309;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--soft);
+            color: var(--dark);
+            line-height: 1.5;
+        }
+
+        .wrap {
+            max-width: 1360px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .header {
+            background: #ffffff;
+            border-bottom: 1px solid var(--line);
+            padding: 16px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--dark);
+            text-decoration: none;
+        }
+
+        .brand span.accent {
+            color: var(--primary);
+        }
+
+        .badge-admin {
+            background: #ebecf0;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 6px;
+            text-transform: uppercase;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--muted);
+            font-size: 13.5px;
+            font-weight: 600;
+            transition: color 0.15s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--dark);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin: 28px 0;
+        }
+
+        .stat-card {
+            background: #ffffff;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(9,30,66,0.06);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .stat-value {
+            font-size: 26px;
+            font-weight: 800;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--dark);
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 24px;
+            align-items: start;
+            margin-bottom: 60px;
+        }
+
+        .panel {
+            background: #ffffff;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(9,30,66,0.06);
+        }
+
+        .panel-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--dark);
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            height: 40px;
+            padding: 0 12px;
+            border: 1.5px solid var(--line);
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-family: inherit;
+            color: var(--dark);
+            background: #fafbfc;
+            transition: all 0.2s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(0, 135, 90, 0.12);
+        }
+
+        textarea.form-control {
+            height: auto;
+            padding: 10px 12px;
+            resize: vertical;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            height: 42px;
+            padding: 0 18px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background: #ebecf0;
+            color: var(--dark);
+        }
+
+        .btn-secondary:hover {
+            background: #dfe1e6;
+        }
+
+        .btn-outline {
+            background: #ffffff;
+            border: 1.5px solid var(--line);
+            color: var(--dark);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #ffffff;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+
+        .btn-sm {
+            height: 32px;
+            font-size: 12px;
+            padding: 0 12px;
+        }
+
+        .drop-box {
+            border: 2px dashed var(--line);
+            border-radius: 10px;
+            padding: 20px 16px;
+            text-align: center;
+            background: #fafbfc;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .drop-box:hover {
+            border-color: var(--primary);
+            background: #f4faf6;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--line);
+            margin-bottom: 20px;
+            gap: 16px;
+        }
+
+        .tab-btn {
+            padding: 10px 14px;
+            border: none;
+            background: transparent;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--muted);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.15s ease;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .hierarchy-breadcrumb {
+            background: #ffffff;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            padding: 14px 20px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-x: auto;
+            box-shadow: 0 1px 3px rgba(9,30,66,0.04);
+        }
+
+        .crumb {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .crumb.active {
+            color: var(--primary);
+        }
+
+        .crumb-sep {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .hierarchy-list {
+            list-style: none;
+        }
+
+        .hierarchy-item {
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            background: #ffffff;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .hierarchy-item:hover {
+            border-color: var(--primary);
+            background: #f4faf6;
+        }
+
+        .hierarchy-item.active {
+            border-color: var(--primary);
+            background: #e3fcef;
+        }
+
+        .hierarchy-item-actions {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+            opacity: 0;
+            transition: opacity 0.15s ease;
+        }
+
+        .hierarchy-item:hover .hierarchy-item-actions {
+            opacity: 1;
+        }
+
+        .icon-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            border: none;
+            background: #f4f5f7;
+            color: var(--muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: all 0.15s ease;
+        }
+
+        .icon-btn:hover {
+            background: var(--line);
+            color: var(--dark);
+        }
+
+        .icon-btn.edit:hover { color: var(--warning); }
+        .icon-btn.delete:hover { color: var(--danger); background: var(--danger-bg); }
+
+        .hierarchy-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            background: #deebff;
+            color: #0052cc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .hierarchy-item.inst .hierarchy-icon { background: #e3fcef; color: #00875a; }
+        .hierarchy-item.fac .hierarchy-icon { background: #deebff; color: #0052cc; }
+        .hierarchy-item.dept .hierarchy-icon { background: #ffe6e6; color: #de350b; }
+        .hierarchy-item.unit .hierarchy-icon { background: #f3e8ff; color: #6b21a8; }
+
+        .hierarchy-name {
+            flex: 1;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--dark);
+            margin: 0 12px;
+            min-width: 0;
+        }
+
+        .hierarchy-count {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--primary);
+            background: #e3fcef;
+            padding: 2px 8px;
+            border-radius: 12px;
+            flex-shrink: 0;
+        }
+
+        .material-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--line);
+            background: #ffffff;
+        }
+
+        .material-row:last-child {
+            border-bottom: none;
+        }
+
+        .material-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .material-title {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--dark);
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .material-meta {
+            font-size: 11.5px;
+            color: var(--muted);
+            display: block;
+        }
+
+        .material-type {
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 10px;
+            text-transform: uppercase;
+            flex-shrink: 0;
+        }
+
+        .material-type.past-paper { background: #e3fcef; color: #00875a; }
+        .material-type.cat { background: #deebff; color: #0052cc; }
+        .material-type.special { background: #ffe6e6; color: #de350b; }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--muted);
+        }
+
+        .add-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .materials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 14px;
+        }
+
+        .material-card {
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .material-card .file-category-badge {
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 10px;
+            text-transform: uppercase;
+            width: fit-content;
+        }
+
+        .material-card.past-paper .file-category-badge { background: #e3fcef; color: #00875a; }
+        .material-card.cat .file-category-badge { background: #deebff; color: #0052cc; }
+        .material-card.special .file-category-badge { background: #ffe6e6; color: #de350b; }
+
+        .material-card .mat-title {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--dark);
+            line-height: 1.35;
+        }
+
+        .material-card .mat-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(9, 30, 66, 0.65);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+        .modal-overlay.active { display: flex; animation: fadeIn 0.2s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .modal-card {
+            background: #ffffff;
+            border-radius: var(--radius-lg);
+            max-width: 560px;
+            width: 100%;
+            overflow: hidden;
+            box-shadow: 0 20px 48px rgba(9,30,66,0.25);
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #fafbfc;
+        }
+        .modal-header h3 {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--dark);
+        }
+        .modal-close {
+            background: transparent;
+            border: none;
+            font-size: 24px;
+            color: var(--muted);
+            cursor: pointer;
+            line-height: 1;
+            padding: 4px;
+        }
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+        }
+        .modal-footer {
+            padding: 16px 24px;
+            background: #fafbfc;
+            border-top: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .hint {
+            font-size: 11.5px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        @media (max-width: 992px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .layout { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="wrap header-inner">
+            <div style="display:flex; align-items:center; gap:12px;">
+                <a href="/" class="brand">
+                    Course
+                </a>
+                <span class="badge-admin">Admin Console</span>
+            </div>
+            <div class="nav-links">
+                <a href="/" target="_blank">&larr; Student Marketplace</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="wrap">
+        <!-- Stats Overview Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Institutions</div>
+                <div class="stat-value" id="statInstitutions">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Faculties / Schools</div>
+                <div class="stat-value" id="statFaculties">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Departments</div>
+                <div class="stat-value" id="statDepartments">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Exam Materials</div>
+                <div class="stat-value" id="statMaterials">0</div>
+            </div>
+        </div>
+
+        <!-- Hierarchy breadcrumb -->
+        <div class="hierarchy-breadcrumb" id="hierarchyBreadcrumb">
+            <span class="crumb active" onclick="resetHierarchy()">All Institutions</span>
+        </div>
+
+        <!-- Main Two-Column Layout -->
+        <div class="layout">
+            <!-- Left Column: Hierarchy Navigation -->
+            <div class="panel">
+                <div class="panel-title">
+                    <span>Folder Hierarchy</span>
+                </div>
+                <div class="add-bar" id="addBar">
+                    <button class="btn btn-primary btn-sm" onclick="openAddInstModal()">+ Institution</button>
+                </div>
+                <ul class="hierarchy-list" id="hierarchyList">
+                    <!-- Populated dynamically -->
+                </ul>
+            </div>
+
+            <!-- Right Column: Content -->
+            <div class="panel">
+                <div class="panel-title">
+                    <span id="contentTitle">Add New Exam Resource</span>
+                    <button class="btn btn-outline btn-sm" id="addLevelBtn" style="display:none;">+ Add</button>
+                </div>
+
+                <form id="addMaterialForm" onsubmit="handleCreateMaterial(event)">
+                    <div class="form-group">
+                        <label for="docFileInput">Upload Exam Document (PDF)</label>
+                        <div class="drop-box" id="dropBox" onclick="document.getElementById('docFileInput').click()">
+                            <input type="file" id="docFileInput" accept="application/pdf,.pdf" onchange="handleFileSelected(event)" style="display:none;">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-bottom:6px; color:var(--primary);">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                            <div style="font-weight:700; font-size:13.5px; color:var(--dark);">Choose or drag &amp; drop PDF exam document</div>
+                            <div style="font-size:12px; color:var(--muted); margin-top:3px;">The uploaded file name is automatically adopted for the exam and indexed for search</div>
+                            <div id="fileChosenName" style="display:none; color:var(--primary); font-weight:700; margin-top:8px; font-size:13px; word-break:break-all; padding:6px 12px; background:#e3fcef; border-radius:6px;"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="docInstitution">Institution / University <span style="color:var(--muted); font-weight:400;">(select from hierarchy above)</span></label>
+                        <input type="text" id="docInstitution" class="form-control" placeholder="e.g. University of Nairobi" readonly>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="docFaculty">Faculty / School</label>
+                        <input type="text" id="docFaculty" class="form-control" placeholder="e.g. School of Computing & Informatics" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="docDepartment">Department</label>
+                        <input type="text" id="docDepartment" class="form-control" placeholder="e.g. Department of Computer Science" required>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                        <div class="form-group">
+                            <label for="docUnitCode">Unit Code</label>
+                            <input type="text" id="docUnitCode" class="form-control" placeholder="e.g. BCS 201" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="docYear">Year</label>
+                            <input type="number" id="docYear" class="form-control" value="2024" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="docUnitName">Unit / Course Title</label>
+                        <input type="text" id="docUnitName" class="form-control" placeholder="e.g. Data Structures and Algorithms" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="docTitle">Document Heading Title</label>
+                        <input type="text" id="docTitle" class="form-control" placeholder="e.g. BCS 201: Main Exam April 2024" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="docType">Examination Material Type</label>
+                        <select id="docType" class="form-control" required>
+                            <option value="Past Paper">Past Paper (Main End-Semester Exam)</option>
+                            <option value="CAT">CAT (Continuous Assessment Test)</option>
+                            <option value="Special Exam">Special & Supplementary Exam</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="docPages">Pages & Solutions</label>
+                        <div style="display:flex; align-items:center; gap:14px;">
+                            <input type="number" id="docPages" class="form-control" value="6" style="width:90px;" min="1">
+                            <label style="display:flex; align-items:center; gap:6px; font-size:12.5px; cursor:pointer; margin-bottom:0;">
+                                <input type="checkbox" id="docHasSolutions" checked>
+                                Marking Scheme Included
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="docDescription">Description & Topics Covered</label>
+                        <textarea id="docDescription" class="form-control" rows="2" placeholder="Summary of questions and topics covered..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="docSampleQ">Sample Exam Questions (One per line)</label>
+                        <textarea id="docSampleQ" class="form-control" rows="3" placeholder="1. (a) Define key concept [6 Marks]&#10;2. (b) Solve algorithmic equation [8 Marks]"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width:100%;">
+                        Publish to Unit Folder
+                    </button>
+                </form>
+
+                <div id="levelContent" style="margin-top:24px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Institution Modal -->
+    <div class="modal-overlay" id="addInstModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Add New Institution</h3>
+                <button class="modal-close" onclick="closeModal('addInstModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="newInstName">Institution / University Name</label>
+                    <input type="text" id="newInstName" class="form-control" placeholder="e.g. University of Nairobi">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('addInstModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveInstitution()">Save Institution</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Faculty Modal -->
+    <div class="modal-overlay" id="addFacultyModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Add Faculty / School</h3>
+                <button class="modal-close" onclick="closeModal('addFacultyModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="newFacultyName">Faculty / School Name</label>
+                    <input type="text" id="newFacultyName" class="form-control" placeholder="e.g. School of Engineering">
+                </div>
+                <div class="hint" id="facultyParentHint"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('addFacultyModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveFaculty()">Save Faculty</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Department Modal -->
+    <div class="modal-overlay" id="addDeptModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Add Department</h3>
+                <button class="modal-close" onclick="closeModal('addDeptModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="newDeptName">Department Name</label>
+                    <input type="text" id="newDeptName" class="form-control" placeholder="e.g. Department of Computer Science">
+                </div>
+                <div class="hint" id="deptParentHint"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('addDeptModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveDepartment()">Save Department</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Unit Modal -->
+    <div class="modal-overlay" id="addUnitModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Add Unit / Course</h3>
+                <button class="modal-close" onclick="closeModal('addUnitModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="newUnitCode">Unit Code</label>
+                    <input type="text" id="newUnitCode" class="form-control" placeholder="e.g. BCS 201">
+                </div>
+                <div class="form-group">
+                    <label for="newUnitName">Unit / Course Title</label>
+                    <input type="text" id="newUnitName" class="form-control" placeholder="e.g. Data Structures and Algorithms">
+                </div>
+                <div class="hint" id="unitParentHint"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('addUnitModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveUnit()">Save Unit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rename Modal -->
+    <div class="modal-overlay" id="renameModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="renameTitle">Rename</h3>
+                <button class="modal-close" onclick="closeModal('renameModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="renameValue">New Name</label>
+                    <input type="text" id="renameValue" class="form-control" placeholder="Enter new name">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('renameModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="confirmRename()">Rename</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Delete Modal -->
+    <div class="modal-overlay" id="deleteConfirmModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Delete Item</h3>
+                <button class="modal-close" onclick="closeModal('deleteConfirmModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <p id="deleteConfirmText">Are you sure you want to delete this item?</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('deleteConfirmModal')">Cancel</button>
+                <button class="btn btn-danger" onclick="confirmDelete()">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function getApiBase() {
+            if (window.location.protocol === 'file:') return 'http://localhost:10000';
+            if ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port && window.location.port !== '10000') {
+                return 'http://localhost:10000';
+            }
+            return '';
+        }
+        const API_BASE = getApiBase();
+
+        let institutionsTree = [];
+        let materialsList = [];
+        let hierarchy = { level: 'institutions', instId: null, facId: null, deptId: null, unitCode: null };
+        let pending = { type: null, id: null, parentId: null };
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadStats();
+            await loadHierarchy();
+        });
+
+        async function loadStats() {
+            try {
+                const res = await fetch(`${API_BASE}/api/materials`);
+                if (res.ok) {
+                    const data = await res.json();
+                    const materials = data.materials || [];
+                    const tree = data.institutionsTree || [];
+
+                    document.getElementById('statInstitutions').innerText = tree.length;
+                    const facCount = tree.reduce((s, i) => s + i.faculties.length, 0);
+                    document.getElementById('statFaculties').innerText = facCount;
+                    const deptCount = tree.reduce((s, i) => s + i.faculties.reduce((f, d) => f + d.departments.length, 0), 0);
+                    document.getElementById('statDepartments').innerText = deptCount;
+                    document.getElementById('statMaterials').innerText = materials.length;
+
+                    institutionsTree = tree;
+                    materialsList = materials;
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function loadHierarchy() {
+            try {
+                const res = await fetch(`${API_BASE}/api/hierarchy`);
+                if (res.ok) {
+                    institutionsTree = await res.json();
+                }
+            } catch (err) {
+                console.error('Failed to load hierarchy:', err);
+            }
+            await loadStats();
+            renderHierarchy();
+            renderContent();
+        }
+
+        function renderHierarchy() {
+            const container = document.getElementById('hierarchyList');
+            container.innerHTML = '';
+            const bc = document.getElementById('hierarchyBreadcrumb');
+            const addBar = document.getElementById('addBar');
+            const addLevelBtn = document.getElementById('addLevelBtn');
+
+            // Breadcrumb
+            let bcHtml = '';
+            if (hierarchy.level === 'institutions') {
+                bcHtml = '<span class="crumb active" onclick="resetHierarchy()">All Institutions</span>';
+                addBar.innerHTML = '<button class="btn btn-primary btn-sm" onclick="openAddInstModal()">+ Institution</button>';
+                addLevelBtn.style.display = 'none';
+            } else if (hierarchy.level === 'faculties') {
+                const inst = institutionsTree.find(i => i.id === hierarchy.instId);
+                bcHtml = `<span class="crumb" onclick="goToLevel('institutions')">All Institutions</span>
+                          <span class="crumb-sep">&gt;</span>
+                          <span class="crumb active">${escapeHtml(inst ? inst.name : '')}</span>`;
+                addBar.innerHTML = `<button class="btn btn-primary btn-sm" onclick="openAddFacultyModal()">+ Faculty</button>`;
+                addLevelBtn.style.display = 'inline-flex';
+                addLevelBtn.innerText = '+ Faculty';
+                addLevelBtn.onclick = () => openAddFacultyModal();
+            } else if (hierarchy.level === 'departments') {
+                const inst = institutionsTree.find(i => i.id === hierarchy.instId);
+                const fac = inst && inst.faculties.find(f => f.id === hierarchy.facId);
+                bcHtml = `<span class="crumb" onclick="goToLevel('institutions')">All Institutions</span>
+                          <span class="crumb-sep">&gt;</span>
+                          <span class="crumb" onclick="goToLevel('faculties', '${hierarchy.instId}')">${escapeHtml(inst ? inst.name : '')}</span>
+                          <span class="crumb-sep">&gt;</span>
+                          <span class="crumb active">${escapeHtml(fac ? fac.name : '')}</span>`;
+                addBar.innerHTML = `<button class="btn btn-primary btn-sm" onclick="openAddDeptModal()">+ Department</button>`;
+                addLevelBtn.style.display = 'inline-flex';
+                addLevelBtn.innerText = '+ Department';
+                addLevelBtn.onclick = () => openAddDeptModal();
+            } else if (hierarchy.level === 'units') {
+                const inst = institutionsTree.find(i => i.id === hierarchy.instId);
+                const fac = inst && inst.faculties.find(f => f.id === hierarchy.facId);
+                const dept = fac && fac.departments.find(d => d.id === hierarchy.deptId);
+                bcHtml = `<span class="crumb" onclick="goToLevel('institutions')">All Institutions</span>
+                          <span class="crumb-sep">&gt;</span>
+                          <span class="crumb" onclick="goToLevel('faculties', '${hierarchy.instId}')">${escapeHtml(inst ? inst.name : '')}</span>
+                          <span class="crumb-sep">&gt;</span>
+                          <span class="crumb" onclick="goToLevel('departments', '${hierarchy.instId}', '${hierarchy.facId}')">${escapeHtml(fac ? fac.name : '')}</span>
+                          <span class="crumb-sep">&gt;</span>
+                          <span class="crumb active">${escapeHtml(dept ? dept.name : '')}</span>`;
+                addBar.innerHTML = `<button class="btn btn-primary btn-sm" onclick="openAddUnitModal()">+ Unit</button>`;
+                addLevelBtn.style.display = 'inline-flex';
+                addLevelBtn.innerText = '+ Unit';
+                addLevelBtn.onclick = () => openAddUnitModal();
+            }
+            bc.innerHTML = bcHtml;
+
+            if (hierarchy.level === 'institutions') {
+                container.innerHTML = '<li style="padding:8px 0; font-size:12px; color:var(--muted);">Select an institution to begin.</li>';
+                institutionsTree.forEach(inst => {
+                    const item = document.createElement('li');
+                    item.className = 'hierarchy-item inst';
+                    item.onclick = (e) => { e.stopPropagation(); goToLevel('faculties', inst.id); };
+                    const facCount = inst.faculties.length;
+                    const matCount = inst.faculties.reduce((s, f) => s + f.departments.reduce((d, dept) => d + dept.units.reduce((u, unit) => u + unit.totalCount || 0, 0), 0), 0);
+                    item.innerHTML = `
+                        <div class="hierarchy-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg></div>
+                        <span class="hierarchy-name">${escapeHtml(inst.name)}</span>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span class="hierarchy-count">${facCount} Faculties &bull; ${matCount} materials</span>
+                            <div class="hierarchy-item-actions">
+                                <button class="icon-btn edit" title="Rename" onclick="editItem('institutions', '${inst.id}', '${escapeHtmlQuotes(inst.name)}')">&#9998;</button>
+                                <button class="icon-btn delete" title="Delete" onclick="deleteItem('institutions', '${inst.id}', '${escapeHtmlQuotes(inst.name)}')">&#10006;</button>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(item);
+                });
+            } else if (hierarchy.level === 'faculties') {
+                const inst = institutionsTree.find(i => i.id === hierarchy.instId);
+                if (!inst) { container.innerHTML = '<li style="padding:8px 0; color:var(--muted);">Institution not found.</li>'; return; }
+                container.innerHTML = '<li style="padding:8px 0; font-size:12px; color:var(--muted);">Select a faculty/school.</li>';
+                inst.faculties.forEach(fac => {
+                    const item = document.createElement('li');
+                    item.className = 'hierarchy-item fac';
+                    item.onclick = (e) => { e.stopPropagation(); goToLevel('departments', hierarchy.instId, fac.id); };
+                    const deptCount = fac.departments.length;
+                    const matCount = fac.departments.reduce((d, dept) => d + dept.units.reduce((u, unit) => u + unit.totalCount || 0, 0), 0);
+                    item.innerHTML = `
+                        <div class="hierarchy-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg></div>
+                        <span class="hierarchy-name">${escapeHtml(fac.name)}</span>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span class="hierarchy-count">${deptCount} Departments &bull; ${matCount} materials</span>
+                            <div class="hierarchy-item-actions">
+                                <button class="icon-btn edit" title="Rename" onclick="editItem('faculties', '${fac.id}', '${escapeHtmlQuotes(fac.name)}')">&#9998;</button>
+                                <button class="icon-btn delete" title="Delete" onclick="deleteItem('faculties', '${fac.id}', '${escapeHtmlQuotes(fac.name)}')">&#10006;</button>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(item);
+                });
+            } else if (hierarchy.level === 'departments') {
+                const inst = institutionsTree.find(i => i.id === hierarchy.instId);
+                const fac = inst && inst.faculties.find(f => f.id === hierarchy.facId);
+                if (!fac) { container.innerHTML = '<li style="padding:8px 0; color:var(--muted);">Faculty not found.</li>'; return; }
+                container.innerHTML = '<li style="padding:8px 0; font-size:12px; color:var(--muted);">Select a department.</li>';
+                fac.departments.forEach(dept => {
+                    const item = document.createElement('li');
+                    item.className = 'hierarchy-item dept';
+                    item.onclick = (e) => { e.stopPropagation(); goToLevel('units', hierarchy.instId, hierarchy.facId, dept.id); };
+                    const matCount = dept.units.reduce((u, unit) => u + unit.totalCount || 0, 0);
+                    item.innerHTML = `
+                        <div class="hierarchy-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="21" x2="21" y2="21"></line></svg></div>
+                        <span class="hierarchy-name">${escapeHtml(dept.name)}</span>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span class="hierarchy-count">${dept.units.length} Units &bull; ${matCount} materials</span>
+                            <div class="hierarchy-item-actions">
+                                <button class="icon-btn edit" title="Rename" onclick="editItem('departments', '${dept.id}', '${escapeHtmlQuotes(dept.name)}')">&#9998;</button>
+                                <button class="icon-btn delete" title="Delete" onclick="deleteItem('departments', '${dept.id}', '${escapeHtmlQuotes(dept.name)}')">&#10006;</button>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(item);
+                });
+            } else if (hierarchy.level === 'units') {
+                const inst = institutionsTree.find(i => i.id === hierarchy.instId);
+                const fac = inst && inst.faculties.find(f => f.id === hierarchy.facId);
+                const dept = fac && fac.departments.find(d => d.id === hierarchy.deptId);
+                if (!dept) { container.innerHTML = '<li style="padding:8px 0; color:var(--muted);">Department not found.</li>'; return; }
+                container.innerHTML = '<li style="padding:8px 0; font-size:12px; color:var(--muted);">Select a unit to add/view materials.</li>';
+                dept.units.forEach(unit => {
+                    const item = document.createElement('li');
+                    item.className = 'hierarchy-item unit';
+                    item.onclick = (e) => { e.stopPropagation(); goToUnit(hierarchy.instId, hierarchy.facId, hierarchy.deptId, unit.code); };
+                    item.innerHTML = `
+                        <div class="hierarchy-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></div>
+                        <span class="hierarchy-name">${escapeHtml(unit.code)} - ${escapeHtml(unit.name)}</span>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span class="hierarchy-count">${unit.totalCount || 0} materials</span>
+                            <div class="hierarchy-item-actions">
+                                <button class="icon-btn edit" title="Rename" onclick="editItem('units', '${unit.code}', '${escapeHtmlQuotes(unit.code + ' - ' + unit.name)}')">&#9998;</button>
+                                <button class="icon-btn delete" title="Delete" onclick="deleteItem('units', '${unit.code}', '${escapeHtmlQuotes(unit.code + ' - ' + unit.name)}')">&#10006;</button>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(item);
+                });
+            }
+        }
+
+        function renderContent() {
+            const title = document.getElementById('contentTitle');
+            const form = document.getElementById('addMaterialForm');
+            const levelContent = document.getElementById('levelContent');
+            const addLevelBtn = document.getElementById('addLevelBtn');
+
+            levelContent.innerHTML = '';
+
+            if (hierarchy.level === 'institutions') {
+                title.innerText = 'Institutions';
+                form.style.display = 'none';
+                addLevelBtn.style.display = 'none';
+                renderInstitutionsGrid();
+            } else if (hierarchy.level === 'faculties') {
+                title.innerText = 'Faculties & Schools';
+                form.style.display = 'none';
+                renderFacultiesGrid();
+            } else if (hierarchy.level === 'departments') {
+                title.innerText = 'Departments';
+                form.style.display = 'none';
+                renderDepartmentsGrid();
+            } else if (hierarchy.level === 'units') {
+                title.innerText = 'Units & Materials';
+                form.style.display = 'block';
+                const inst = institutionsTree.find(i => i.id === hierarchy.instId);
+                const fac = inst && inst.faculties.find(f => f.id === hierarchy.facId);
+                const dept = fac && fac.departments.find(d => d.id === hierarchy.deptId);
+                document.getElementById('docInstitution').value = inst ? inst.name : '';
+                document.getElementById('docFaculty').value = fac ? fac.name : '';
+                document.getElementById('docDepartment').value = dept ? dept.name : '';
+                renderUnitsGrid();
+            }
+        }
+
+        function renderInstitutionsGrid() {}
+        function renderFacultiesGrid() {}
+        function renderDepartmentsGrid() {}
+        function renderUnitsGrid() {
+            const inst = institutionsTree.find(i => i.id === hierarchy.instId);
+            const fac = inst && inst.faculties.find(f => f.id === hierarchy.facId);
+            const dept = fac && fac.departments.find(d => d.id === hierarchy.deptId);
+        }
+
+        function goToLevel(level, instId, facId, deptId) {
+            hierarchy.level = level;
+            hierarchy.instId = instId || null;
+            hierarchy.facId = facId || null;
+            hierarchy.deptId = deptId || null;
+            hierarchy.unitCode = null;
+            renderHierarchy();
+            renderContent();
+        }
+
+        function goToUnit(instId, facId, deptId, unitCode) {
+            hierarchy.level = 'units';
+            hierarchy.instId = instId;
+            hierarchy.facId = facId;
+            hierarchy.deptId = deptId;
+            hierarchy.unitCode = unitCode;
+            renderHierarchy();
+            renderContent();
+        }
+
+        function resetHierarchy() {
+            hierarchy = { level: 'institutions', instId: null, facId: null, deptId: null, unitCode: null };
+            renderHierarchy();
+            renderContent();
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+        function escapeHtmlQuotes(str) {
+            return String(str || '').replace(/'/g, '&#039;').replace(/"/g, '&quot;');
+        }
+
+        function handleFileSelected(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const chosenEl = document.getElementById('fileChosenName');
+            chosenEl.innerText = `Uploaded File: ${file.name} (${Math.round(file.size / 1024)} KB)`;
+            chosenEl.style.display = 'block';
+            const rawName = file.name.replace(/\.[^/.]+$/, '');
+            const cleanTitle = rawName.replace(/[_\-]+/g, ' ').trim();
+            const titleInput = document.getElementById('docTitle');
+            if (!titleInput.value.trim() || titleInput.value.includes('e.g.')) {
+                titleInput.value = cleanTitle;
+            }
+            const unitMatch = rawName.match(/([a-zA-Z]{2,5})\s*[-_]?\s*(\d{3,4})/);
+            if (unitMatch) {
+                const unitCode = `${unitMatch[1].toUpperCase()} ${unitMatch[2]}`;
+                const unitInput = document.getElementById('docUnitCode');
+                if (!unitInput.value.trim() || unitInput.value.includes('e.g.')) {
+                    unitInput.value = unitCode;
+                }
+            }
+            const yearMatch = rawName.match(/\b(20[12]\d)\b/);
+            if (yearMatch) {
+                document.getElementById('docYear').value = yearMatch[1];
+            }
+        }
+
+        async function handleCreateMaterial(e) {
+            e.preventDefault();
+            if (hierarchy.level !== 'units') {
+                alert('Please select a unit folder first before publishing.');
+                return;
+            }
+            const unitCode = document.getElementById('docUnitCode').value.trim();
+            const unitName = document.getElementById('docUnitName').value.trim();
+            let title = document.getElementById('docTitle').value.trim();
+            const type = document.getElementById('docType').value;
+            const year = Number(document.getElementById('docYear').value) || 2024;
+            const pages = Number(document.getElementById('docPages').value) || 5;
+            const hasSolutions = document.getElementById('docHasSolutions').checked;
+            const description = document.getElementById('docDescription').value.trim();
+            const sampleQRaw = document.getElementById('docSampleQ').value.trim();
+            const previewQuestions = sampleQRaw ? sampleQRaw.split('\n').filter(Boolean) : [];
+
+            const inst = institutionsTree.find(i => i.id === hierarchy.instId);
+            const fac = inst && inst.faculties.find(f => f.id === hierarchy.facId);
+            const dept = fac && fac.departments.find(d => d.id === hierarchy.deptId);
+
+            const payload = {
+                institution: inst ? inst.name : document.getElementById('docInstitution').value,
+                institutionId: hierarchy.instId,
+                faculty: fac ? fac.name : document.getElementById('docFaculty').value,
+                facultyId: hierarchy.facId,
+                department: dept ? dept.name : document.getElementById('docDepartment').value,
+                departmentId: hierarchy.deptId,
+                unitCode,
+                unitName,
+                title,
+                type,
+                year,
+                pages,
+                hasSolutions,
+                description,
+                fileName: document.getElementById('docFileInput').files && document.getElementById('docFileInput').files[0] ? document.getElementById('docFileInput').files[0].name : undefined,
+                fileBase64: null,
+                previewQuestions
+            };
+
+            const fileInput = document.getElementById('docFileInput');
+            if (fileInput.files && fileInput.files[0]) {
+                try {
+                    payload.fileBase64 = await new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onload = () => resolve(reader.result);
+                        reader.onerror = reject;
+                        reader.readAsDataURL(fileInput.files[0]);
+                    });
+                } catch (readErr) {
+                    console.error('Failed to read file:', readErr);
+                }
+            }
+
+            try {
+                const res = await fetch(`${API_BASE}/api/materials`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    alert(`Published "${title}" to ${unitCode}!`);
+                    document.getElementById('addMaterialForm').reset();
+                    document.getElementById('fileChosenName').style.display = 'none';
+                    await loadHierarchy();
+                } else {
+                    alert(data.error || 'Failed to create material.');
+                }
+            } catch (err) {
+                alert('Network error while creating material.');
+            }
+        }
+
+        /* ---------- Institution CRUD ---------- */
+        function openAddInstModal() {
+            document.getElementById('addInstModal').classList.add('active');
+            document.getElementById('newInstName').value = '';
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+        async function saveInstitution() {
+            const name = document.getElementById('newInstName').value.trim();
+            if (!name) { alert('Please enter institution name.'); return; }
+            try {
+                const res = await fetch(`${API_BASE}/api/hierarchy/institutions`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    closeModal('addInstModal');
+                    await loadHierarchy();
+                } else {
+                    alert(data.error || 'Failed to create institution.');
+                }
+            } catch (err) {
+                alert('Network error.');
+            }
+        }
+
+        /* ---------- Faculty CRUD ---------- */
+        function openAddFacultyModal() {
+            const inst = institutionsTree.find(i => i.id === hierarchy.instId);
+            document.getElementById('facultyParentHint').innerText = 'Under: ' + (inst ? inst.name : '');
+            document.getElementById('newFacultyName').value = '';
+            document.getElementById('addFacultyModal').classList.add('active');
+        }
+        async function saveFaculty() {
+            const name = document.getElementById('newFacultyName').value.trim();
+            if (!name) { alert('Please enter faculty name.'); return; }
+            try {
+                const res = await fetch(`${API_BASE}/api/hierarchy/faculties`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ institutionId: hierarchy.instId, name })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    closeModal('addFacultyModal');
+                    await loadHierarchy();
+                } else {
+                    alert(data.error || 'Failed to create faculty.');
+                }
+            } catch (err) {
+                alert('Network error.');
+            }
+        }
+
+        /* ---------- Department CRUD ---------- */
+        function openAddDeptModal() {
+            const inst = institutionsTree.find(i => i.id === hierarchy.instId);
+            const fac = inst && inst.faculties.find(f => f.id === hierarchy.facId);
+            document.getElementById('deptParentHint').innerText = 'Under: ' + (inst ? inst.name : '') + ' > ' + (fac ? fac.name : '');
+            document.getElementById('newDeptName').value = '';
+            document.getElementById('addDeptModal').classList.add('active');
+        }
+        async function saveDepartment() {
+            const name = document.getElementById('newDeptName').value.trim();
+            if (!name) { alert('Please enter department name.'); return; }
+            try {
+                const res = await fetch(`${API_BASE}/api/hierarchy/departments`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ institutionId: hierarchy.instId, facultyId: hierarchy.facId, name })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    closeModal('addDeptModal');
+                    await loadHierarchy();
+                } else {
+                    alert(data.error || 'Failed to create department.');
+                }
+            } catch (err) {
+                alert('Network error.');
+            }
+        }
+
+        /* ---------- Unit CRUD ---------- */
+        function openAddUnitModal() {
+            const inst = institutionsTree.find(i => i.id === hierarchy.instId);
+            const fac = inst && inst.faculties.find(f => f.id === hierarchy.facId);
+            const dept = fac && fac.departments.find(d => d.id === hierarchy.deptId);
+            document.getElementById('unitParentHint').innerText = 'Under: ' + (inst ? inst.name : '') + ' > ' + (fac ? fac.name : '') + ' > ' + (dept ? dept.name : '');
+            document.getElementById('newUnitCode').value = '';
+            document.getElementById('newUnitName').value = '';
+            document.getElementById('addUnitModal').classList.add('active');
+        }
+        async function saveUnit() {
+            const code = document.getElementById('newUnitCode').value.trim();
+            const name = document.getElementById('newUnitName').value.trim();
+            if (!code) { alert('Please enter unit code.'); return; }
+            try {
+                const res = await fetch(`${API_BASE}/api/hierarchy/units`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ institutionId: hierarchy.instId, facultyId: hierarchy.facId, departmentId: hierarchy.deptId, code, name: name || code })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    closeModal('addUnitModal');
+                    await loadHierarchy();
+                } else {
+                    alert(data.error || 'Failed to create unit.');
+                }
+            } catch (err) {
+                alert('Network error.');
+            }
+        }
+
+        /* ---------- Rename / Delete ---------- */
+        let editTarget = null;
+        let deleteTarget = null;
+
+        function editItem(type, id, currentName) {
+            editTarget = { type, id };
+            document.getElementById('renameTitle').innerText = 'Rename ' + type.charAt(0).toUpperCase() + type.slice(1);
+            document.getElementById('renameValue').value = currentName.replace(/&#039;/g, "'").replace(/&quot;/g, '"');
+            document.getElementById('renameValue').focus();
+            document.getElementById('renameModal').classList.add('active');
+        }
+        async function confirmRename() {
+            if (!editTarget) return;
+            const newName = document.getElementById('renameValue').value.trim();
+            if (!newName) { alert('Please enter a name.'); return; }
+            try {
+                const res = await fetch(`${API_BASE}/api/hierarchy/${editTarget.type}/${encodeURIComponent(editTarget.id)}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: newName })
+                });
+                if (res.ok) {
+                    closeModal('renameModal');
+                    editTarget = null;
+                    await loadHierarchy();
+                } else {
+                    const data = await res.json();
+                    alert(data.error || 'Failed to rename.');
+                }
+            } catch (err) {
+                alert('Network error.');
+            }
+        }
+
+        function deleteItem(type, id, displayName) {
+            deleteTarget = { type, id };
+            document.getElementById('deleteConfirmText').innerText = 'Delete "' + displayName.replace(/&#039;/g, "'").replace(/&quot;/g, '"') + '"? This cannot be undone.';
+            document.getElementById('deleteConfirmModal').classList.add('active');
+        }
+        async function confirmDelete() {
+            if (!deleteTarget) return;
+            try {
+                const res = await fetch(`${API_BASE}/api/hierarchy/${deleteTarget.type}/${encodeURIComponent(deleteTarget.id)}`, {
+                    method: 'DELETE'
+                });
+                if (res.ok) {
+                    closeModal('deleteConfirmModal');
+                    deleteTarget = null;
+                    await loadHierarchy();
+                } else {
+                    const data = await res.json();
+                    alert(data.error || 'Failed to delete.');
+                }
+            } catch (err) {
+                alert('Network error.');
+            }
+        }
+    </script>
+</body>
+</html>

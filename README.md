@@ -77,7 +77,7 @@ npm start
 ```
 
 - **Student Marketplace**: [http://localhost:3000](http://localhost:3000)
-- **Vendor / Admin Console**: [http://localhost:3000/vender.html](http://localhost:3000/vender.html)
+- **Admin Console**: [http://localhost:3000/admin.html](http://localhost:3000/admin.html)
 - **API Base**: [http://localhost:3000/api/materials](http://localhost:3000/api/materials)
 
 To regenerate catalog materials or add custom test PDFs:
