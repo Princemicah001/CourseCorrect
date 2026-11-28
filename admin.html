@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course | Admin Console</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00875a;
+            --primary-hover: #006644;
+            --dark: #091e42;
+            --muted: #5e6c84;
+            --line: #dfe1e6;
+            --soft: #f4f5f7;
+            --card: #ffffff;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --danger: #de350b;
+            --danger-bg: #ffe6e6;
+            --warning: #b45309;
+            --success: #00875a;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--soft);
+            color: var(--dark);
+            line-height: 1.5;
+        }
+
+        .wrap { max-width: 1360px; margin: 0 auto; padding: 0 24px; }
+
+        .header {
+            background: #ffffff;
+            border-bottom: 1px solid var(--line);
+            padding: 16px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-inner { display: flex; align-items: center; justify-content: space-between; }
+
+        .brand {
+            display: flex; align-items: center; gap: 10px;
+            font-size: 20px; font-weight: 800; color: var(--dark); text-decoration: none;
+        }
+        .brand span.accent { color: var(--primary); }
+
+        .badge-admin {
+            background: #ebecf0; color: var(--muted); font-size: 11px; font-weight: 700;
+            padding: 4px 8px; border-radius: 6px; text-transform: uppercase;
+        }
+
+        .nav-links { display: flex; align-items: center; gap: 16px; }
+        .nav-links a {
+            text-decoration: none; color: var(--muted); font-size: 13.5px; font-weight: 600;
+            transition: color 0.15s ease;
+        }
+        .nav-links a:hover { color: var(--dark); }
+
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 28px 0;
+        }
+        .stat-card {
+            background: #ffffff; border: 1px solid var(--line); border-radius: var(--radius-md);
+            padding: 20px; box-shadow: 0 1px 3px rgba(9,30,66,0.06);
+        }
+        .stat-label {
+            font-size: 12px; text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;
+            color: var(--muted); margin-bottom: 6px;
+        }
+        .stat-value {
+            font-size: 26px; font-weight: 800; font-family: 'JetBrains Mono', monospace; color: var(--dark);
+        }
+
+        .layout {
+            display: grid; grid-template-columns: 340px 1fr; gap: 24px; align-items: start; margin-bottom: 60px;
+        }
+        .panel {
+            background: #ffffff; border: 1px solid var(--line); border-radius: var(--radius-lg);
+            padding: 24px; box-shadow: 0 1px 3px rgba(9,30,66,0.06);
+        }
+        .panel-title {
+            font-size: 16px; font-weight: 800; color: var(--dark); margin-bottom: 18px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+
+        .form-group { margin-bottom: 16px; }
+        .form-group label {
+            display: block; font-size: 12.5px; font-weight: 700; color: var(--dark); margin-bottom: 6px;
+        }
+        .form-control {
+            width: 100%; height: 40px; padding: 0 12px; border: 1.5px solid var(--line);
+            border-radius: 8px; font-size: 13.5px; font-family: inherit; color: var(--dark);
+            background: #fafbfc; transition: all 0.2s ease;
+        }
+        .form-control:focus {
+            outline: none; border-color: var(--primary); background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(0, 135, 90, 0.12);
+        }
+        textarea.form-control { height: auto; padding: 10px 12px; resize: vertical; }
+        .form-hint { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            height: 42px; padding: 0 18px; border-radius: 8px; font-size: 13.5px;
+            font-weight: 700; border: none; cursor: pointer; transition: all 0.15s ease;
+        }
+        .btn-primary { background: var(--primary); color: #ffffff; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-secondary { background: #ebecf0; color: var(--dark); }
+        .btn-secondary:hover { background: #dfe1e6; }
+        .btn-outline { background: #ffffff; border: 1.5px solid var(--line); color: var(--dark); }
+        .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+        .btn-danger { background: var(--danger); color: #ffffff; }
+        .btn-danger:hover { background: #b91c1c; }
+        .btn-sm { height: 32px; font-size: 12px; padding: 0 12px; }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .drop-box {
+            border: 2px dashed var(--line); border-radius: 10px; padding: 20px 16px;
+            text-align: center; background: #fafbfc; cursor: pointer; transition: all 0.2s ease;
+        }
+        .drop-box:hover { border-color: var(--primary); background: #f4faf6; }
+
+        .tabs { display: flex; border-bottom: 1px solid var(--line); margin-bottom: 20px; gap: 16px; }
+        .tab-btn {
+            padding: 10px 14px; border: none; background: transparent; font-size: 14px;
+            font-weight: 700; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent;
+            transition: all 0.15s ease;
+        }
+        .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+        .hierarchy-breadcrumb {
+            background: #ffffff; border: 1px solid var(--line); border-radius: var(--radius-md);
+            padding: 14px 20px; margin-bottom: 16px; display: flex; align-items: center;
+            gap: 8px; overflow-x: auto; box-shadow: 0 1px 3px rgba(9,30,66,0.04);
+        }
+        .crumb {
+            display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600;
+            color: var(--muted); cursor: pointer; white-space: nowrap;
+        }
+        .crumb.active { color: var(--primary); }
+        .crumb-sep { font-size: 11px; color: var(--muted); }
+
+        .hierarchy-list { list-style: none; }
+        .hierarchy-item {
+            border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin-bottom: 10px;
+            background: #ffffff; cursor: pointer; transition: all 0.18s ease;
+            display: flex; align-items: center; justify-content: space-between; position: relative;
+        }
+        .hierarchy-item:hover { border-color: var(--primary); background: #f4faf6; }
+        .hierarchy-item.active { border-color: var(--primary); background: #e3fcef; }
+
+        .hierarchy-item-actions { display: flex; gap: 6px; flex-shrink: 0; opacity: 0; transition: opacity 0.15s ease; }
+        .hierarchy-item:hover .hierarchy-item-actions { opacity: 1; }
+        .icon-btn {
+            width: 30px; height: 30px; border-radius: 6px; border: none; background: #f4f5f7;
+            color: var(--muted); cursor: pointer; display: flex; align-items: center;
+            justify-content: center; font-size: 14px; transition: all 0.15s ease;
+        }
+        .icon-btn:hover { background: var(--line); color: var(--dark); }
+        .icon-btn.edit:hover { color: var(--warning); }
+        .icon-btn.delete:hover { color: var(--danger); background: var(--danger-bg); }
+
+        .hierarchy-icon {
+            width: 34px; height: 34px; border-radius: 8px; background: #deebff; color: #0052cc;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .hierarchy-item.university .hierarchy-icon { background: #e3fcef; color: #00875a; }
+        .hierarchy-item.faculty .hierarchy-icon { background: #deebff; color: #0052cc; }
+        .hierarchy-item.course .hierarchy-icon { background: #ffe6e6; color: #de350b; }
+        .hierarchy-item.unit .hierarchy-icon { background: #f3e8ff; color: #6b21a8; }
+
+        .hierarchy-name { flex: 1; font-size: 14px; font-weight: 700; color: var(--dark); margin: 0 12px; min-width: 0; }
+        .hierarchy-count {
+            font-size: 11px; font-weight: 600; color: var(--primary); background: #e3fcef;
+            padding: 2px 8px; border-radius: 12px; flex-shrink: 0;
+        }
+
+        .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); }
+
+        .add-bar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+
+        .material-row {
+            display: flex; align-items: center; justify-content: space-between; padding: 12px 16px;
+            border-bottom: 1px solid var(--line); background: #ffffff;
+        }
+        .material-row:last-child { border-bottom: none; }
+        .material-info { flex: 1; min-width: 0; }
+        .material-title { font-size: 13.5px; font-weight: 700; color: var(--dark); display: block; margin-bottom: 2px; }
+        .material-meta { font-size: 11.5px; color: var(--muted); display: block; }
+        .material-type {
+            font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 10px;
+            text-transform: uppercase; flex-shrink: 0;
+        }
+        .material-type.past_paper { background: #e3fcef; color: #00875a; }
+        .material-type.cat { background: #deebff; color: #0052cc; }
+        .material-type.special { background: #ffe6e6; color: #de350b; }
+        .material-type.other { background: #ebecf0; color: var(--muted); }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(9, 30, 66, 0.65); backdrop-filter: blur(4px);
+            display: none; align-items: center; justify-content: center; z-index: 1000; padding: 20px;
+        }
+        .modal-overlay.active { display: flex; animation: fadeIn 0.2s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+        .modal-card {
+            background: #ffffff; border-radius: var(--radius-lg); max-width: 600px; width: 100%;
+            overflow: hidden; box-shadow: 0 20px 48px rgba(9,30,66,0.25); max-height: 90vh;
+            display: flex; flex-direction: column;
+        }
+        .modal-header {
+            padding: 20px 24px; border-bottom: 1px solid var(--line); display: flex;
+            align-items: center; justify-content: space-between; background: #fafbfc;
+        }
+        .modal-header h3 { font-size: 18px; font-weight: 800; color: var(--dark); }
+        .modal-close {
+            background: transparent; border: none; font-size: 24px; color: var(--muted);
+            cursor: pointer; line-height: 1; padding: 4px;
+        }
+        .modal-body { padding: 24px; overflow-y: auto; }
+        .modal-footer {
+            padding: 16px 24px; background: #fafbfc; border-top: 1px solid var(--line);
+            display: flex; align-items: center; justify-content: flex-end; gap: 12px;
+        }
+
+        .signin-card {
+            max-width: 400px; margin: 60px auto; background: #ffffff; border: 1px solid var(--line);
+            border-radius: var(--radius-lg); padding: 40px; box-shadow: 0 1px 3px rgba(9,30,66,0.06);
+        }
+        .signin-card h2 { font-size: 24px; font-weight: 800; color: var(--dark); margin-bottom: 8px; }
+        .signin-card p { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
+
+        .toast { position: fixed; bottom: 24px; left: 24px; background: var(--dark); color: #ffffff;
+            padding: 12px 20px; border-radius: var(--radius-md); font-size: 13.5px; font-weight: 600;
+            display: flex; align-items: center; gap: 10px; z-index: 2000; animation: slideIn 0.25s ease-out;
+        }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        @media (max-width: 992px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .layout { grid-template-columns: 1fr; }
+        }
+
+        .hidden { display: none !important; }
+        .spinner { width: 16px; height: 16px; border: 2px solid var(--line); border-top-color: var(--primary);
+            border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<!-- Sign-in page -->
+<div id="signinView" class="hidden">
+    <div class="signin-card">
+        <h2>Admin Sign-In</h2>
+        <p>Sign in to manage academic resources.</p>
+        <form id="signinForm">
+            <div class="form-group">
+                <label for="signinEmail">Email</label>
+                <input type="email" id="signinEmail" class="form-control" placeholder="admin@example.com" required>
+            </div>
+            <div class="form-group">
+                <label for="signinPassword">Password</label>
+                <input type="password" id="signinPassword" class="form-control" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+        </form>
+        <div id="signinError" style="color:var(--danger); font-size:13px; margin-top:12px; display:none;"></div>
+    </div>
+</div>
+
+<!-- Main admin app -->
+<div id="appView" class="hidden">
+    <header class="header">
+        <div class="wrap header-inner">
+            <div style="display:flex; align-items:center; gap:12px;">
+                <a href="/" class="brand">Course</a>
+                <span class="badge-admin">Admin Console</span>
+            </div>
+            <div class="nav-links">
+                <span id="adminEmail" style="font-size:13.5px; color:var(--muted);"></span>
+                <a href="/" target="_blank">&larr; Student Marketplace</a>
+                <button class="btn btn-outline btn-sm" onclick="handleLogout()">Sign Out</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="wrap">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Universities</div>
+                <div class="stat-value" id="statUniversities">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Faculties</div>
+                <div class="stat-value" id="statFaculties">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Courses</div>
+                <div class="stat-value" id="statCourses">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Documents</div>
+                <div class="stat-value" id="statDocuments">0</div>
+            </div>
+        </div>
+
+        <div class="hierarchy-breadcrumb" id="hierarchyBreadcrumb">
+            <span class="crumb active" onclick="resetHierarchy()">All Institutions</span>
+        </div>
+
+        <div class="layout">
+            <div class="panel">
+                <div class="panel-title"><span>Academic Hierarchy</span></div>
+                <div class="add-bar" id="addBar"></div>
+                <ul class="hierarchy-list" id="hierarchyList"></ul>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">
+                    <span id="contentTitle">Documents</span>
+                    <button class="btn btn-outline btn-sm" id="addDocBtn" onclick="openAddDocModal()">+ Upload Document</button>
+                </div>
+                <div id="docsList">
+                    <div class="empty-state">Select a level in the hierarchy or view all documents.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity History Tab -->
+        <div class="panel" style="margin-top:24px;">
+            <div class="panel-title"><span>Activity History</span></div>
+            <div id="activityList" style="max-height:400px; overflow-y:auto;"></div>
+        </div>
+    </div>
+
+    <!-- Upload Document Modal -->
+    <div class="modal-overlay" id="docModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="docModalTitle">Upload Document</h3>
+                <button class="modal-close" onclick="closeDocModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="docForm">
+                    <div class="form-group">
+                        <label>University</label>
+                        <select id="docUniversity" class="form-control" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Campus (optional)</label>
+                        <select id="docCampus" class="form-control"></select>
+                        <div class="form-hint">Leave blank for no campus.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Faculty</label>
+                        <select id="docFaculty" class="form-control" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Course</label>
+                        <select id="docCourse" class="form-control"></select>
+                        <div class="form-hint">Leave blank for no course.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Unit</label>
+                        <select id="docUnit" class="form-control"></select>
+                        <div class="form-hint">Leave blank for no unit.</div>
+                    </div>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                        <div class="form-group">
+                            <label>Document Type</label>
+                            <select id="docType" class="form-control" required>
+                                <option value="past_paper">Past Paper</option>
+                                <option value="cat">CAT</option>
+                                <option value="assignment">Assignment</option>
+                                <option value="notes">Notes</option>
+                                <option value="marking_scheme">Marking Scheme</option>
+                                <option value="revision">Revision</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Academic Year</label>
+                            <input type="number" id="docYear" class="form-control" value="2024" min="1900" max="2200" required>
+                        </div>
+                    </div>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                        <div class="form-group">
+                            <label>Semester</label>
+                            <select id="docSemester" class="form-control">
+                                <option value="">None</option>
+                                <option value="1">Semester 1</option>
+                                <option value="2">Semester 2</option>
+                                <option value="3">Semester 3</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Exam Session</label>
+                            <input type="text" id="docExamSession" class="form-control" placeholder="e.g. April 2024">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Title</label>
+                        <input type="text" id="docTitle" class="form-control" placeholder="Document title" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="docDescription" class="form-control" rows="2" placeholder="Summary of content..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>PDF File</label>
+                        <div class="drop-box" id="dropBox" onclick="document.getElementById('docFile').click()">
+                            <input type="file" id="docFile" accept="application/pdf" style="display:none;" required>
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-bottom:6px; color:var(--primary);">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                            <div id="fileNameDisplay" style="font-weight:700; font-size:13.5px; color:var(--dark); margin-top:8px;"></div>
+                            <div id="cloudinaryStatus" style="font-size:11.5px; color:var(--muted); margin-top:4px;"></div>
+                        </div>
+                        <input type="hidden" id="docCloudinaryPublicId">
+                        <input type="hidden" id="docCloudinaryAssetId">
+                        <input type="hidden" id="docCloudinaryUrl">
+                        <input type="hidden" id="docCloudinaryBytes">
+                        <input type="hidden" id="docEditingId">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeDocModal()">Cancel</button>
+                <button type="button" class="btn btn-primary" id="docSaveBtn" onclick="saveDocument()">Publish Document</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Document Modal -->
+    <div class="modal-overlay" id="editDocModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Edit Document</h3>
+                <button class="modal-close" onclick="closeEditDocModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="editDocForm">
+                    <input type="hidden" id="editDocId">
+                    <div class="form-group">
+                        <label>Title</label>
+                        <input type="text" id="editDocTitle" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="editDocDescription" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:12px;">
+                        <div class="form-group">
+                            <label>Type</label>
+                            <select id="editDocType" class="form-control" required>
+                                <option value="past_paper">Past Paper</option>
+                                <option value="cat">CAT</option>
+                                <option value="assignment">Assignment</option>
+                                <option value="notes">Notes</option>
+                                <option value="marking_scheme">Marking Scheme</option>
+                                <option value="revision">Revision</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Status</label>
+                            <select id="editDocStatus" class="form-control" required>
+                                <option value="published">Published</option>
+                                <option value="draft">Draft</option>
+                                <option value="archived">Archived</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Access Tier</label>
+                            <select id="editDocAccessTier" class="form-control" required>
+                                <option value="free">Free</option>
+                                <option value="paid">Paid</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeEditDocModal()">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="updateDocument()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function getApiBase() {
+        if (window.location.protocol === 'file:') return 'http://localhost:10000';
+        if ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port && window.location.port !== '10000') {
+            return 'http://localhost:10000';
+        }
+        return '';
+    }
+    const API_BASE = getApiBase();
+
+    let isAuthenticated = false;
+    let hierarchy = { level: 'universities', uniId: null, facultyId: null, courseId: null, unitId: null };
+    let universities = [];
+    let allDocuments = [];
+
+    const signinView = document.getElementById('signinView');
+    const appView = document.getElementById('appView');
+
+    async function checkAuth() {
+        try {
+            const res = await fetch(`${API_BASE}/api/admin/me`);
+            if (res.ok) {
+                const data = await res.json();
+                isAuthenticated = true;
+                document.getElementById('adminEmail').innerText = data.admin.email;
+                signinView.classList.add('hidden');
+                appView.classList.remove('hidden');
+                loadDashboard();
+            } else {
+                showSignIn();
+            }
+        } catch {
+            showSignIn();
+        }
+    }
+
+    function showSignIn() {
+        isAuthenticated = false;
+        signinView.classList.remove('hidden');
+        appView.classList.add('hidden');
+    }
+
+    document.getElementById('signinForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const btn = e.target.querySelector('button[type="submit"]');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span> Signing in...';
+        try {
+            const res = await fetch(`${API_BASE}/api/admin/login`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: document.getElementById('signinEmail').value.trim(),
+                    password: document.getElementById('signinPassword').value
+                })
+            });
+            const data = await res.json();
+            if (res.ok && data.success) {
+                isAuthenticated = true;
+                document.getElementById('adminEmail').innerText = data.admin.email;
+                signinView.classList.add('hidden');
+                appView.classList.remove('hidden');
+                loadDashboard();
+            } else {
+                showSignIn();
+            }
+        } catch {
+            showSignIn();
+        }
+    }
+
+    function showDialog(title, message) {
+        document.getElementById('dialogTitle').innerText = title || 'Notice';
+        document.getElementById('dialogMessage').innerText = message || '';
+        document.getElementById('dialogModal').classList.add('active');
+    }
+    function closeDialog() {
+        document.getElementById('dialogModal').classList.remove('active');
+        document.getElementById('dialogInput').style.display = 'none';
+        document.getElementById('dialogCancelBtn').style.display = 'none';
+        window._pendingPrompt = null;
+    }
+    function showConfirm(message, onConfirm, okLabel = 'Delete') {
+        document.getElementById('confirmTitle').innerText = 'Confirm Action';
+        document.getElementById('confirmMessage').innerText = message || '';
+        document.getElementById('confirmOkBtn').innerText = okLabel;
+        document.getElementById('confirmModal').classList.add('active');
+        window._pendingConfirm = onConfirm;
+    }
+    function closeConfirm() {
+        document.getElementById('confirmModal').classList.remove('active');
+        window._pendingConfirm = null;
+    }
+    function showPrompt(title, placeholder, onOk) {
+        document.getElementById('dialogTitle').innerText = title || 'Enter value';
+        document.getElementById('dialogMessage').innerText = '';
+        const input = document.getElementById('dialogInput');
+        input.placeholder = placeholder || '';
+        input.value = '';
+        input.style.display = 'block';
+        document.getElementById('dialogCancelBtn').style.display = 'inline-block';
+        document.getElementById('dialogOkBtn').innerText = 'OK';
+        window._pendingPrompt = onOk;
+        document.getElementById('dialogModal').classList.add('active');
+        input.focus();
+    }
+    document.getElementById('dialogOkBtn').onclick = () => {
+        if (window._pendingPrompt) {
+            const val = document.getElementById('dialogInput').value.trim();
+            document.getElementById('dialogInput').style.display = 'none';
+            document.getElementById('dialogCancelBtn').style.display = 'none';
+            window._pendingPrompt(val);
+            window._pendingPrompt = null;
+        }
+        closeDialog();
+    };
+    document.getElementById('dialogCancelBtn').onclick = () => {
+        document.getElementById('dialogInput').style.display = 'none';
+        document.getElementById('dialogCancelBtn').style.display = 'none';
+        window._pendingPrompt = null;
+        closeDialog();
+    };
+    document.getElementById('confirmOkBtn').onclick = () => {
+        if (window._pendingConfirm) {
+            window._pendingConfirm();
+            window._pendingConfirm = null;
+        }
+        closeConfirm();
+    };
+    // Close dialogs when clicking outside
+    document.getElementById('dialogModal').addEventListener('click', (e) => {
+        if (e.target.id === 'dialogModal') closeDialog();
+    });
+    document.getElementById('confirmModal').addEventListener('click', (e) => {
+        if (e.target.id === 'confirmModal') closeConfirm();
+    });
+
+    checkAuth();
+
+    async function handleLogout() {
+        try {
+            await fetch(`${API_BASE}/api/admin/logout`, { method: 'POST' });
+        } catch {}
+        showSignIn();
+    }
+
+    async function loadDashboard() {
+        await loadStats();
+        await loadHierarchy();
+        await loadActivity();
+    }
+
+    async function loadStats() {
+        try {
+            const res = await fetch(`${API_BASE}/api/admin/documents`);
+            if (res.ok) {
+                const data = await res.json();
+                const docs = data.documents || [];
+                allDocuments = docs;
+                document.getElementById('statDocuments').innerText = docs.length;
+            }
+        } catch {}
+        try {
+            const res = await fetch(`${API_BASE}/api/admin/hierarchy`);
+            if (res.ok) {
+                const data = await res.json();
+                const hier = data.hierarchy || [];
+                document.getElementById('statUniversities').innerText = hier.length;
+                const facCount = hier.reduce((s, u) => s + u.faculties.length, 0);
+                document.getElementById('statFaculties').innerText = facCount;
+                const courseCount = hier.reduce((s, u) => s + u.courses.length, 0);
+                document.getElementById('statCourses').innerText = courseCount;
+            }
+        } catch {}
+    }
+
+    async function loadHierarchy() {
+        try {
+            const res = await fetch(`${API_BASE}/api/admin/hierarchy`);
+            if (res.ok) {
+                const data = await res.json();
+                universities = data.hierarchy || [];
+                renderHierarchy();
+            }
+        } catch (err) {
+            console.error('Failed to load hierarchy:', err);
+        }
+        renderContent();
+    }
+
+    function renderHierarchy() {
+        const container = document.getElementById('hierarchyList');
+        const bc = document.getElementById('hierarchyBreadcrumb');
+        const addBar = document.getElementById('addBar');
+        container.innerHTML = '';
+
+        let bcHtml = '';
+        if (hierarchy.level === 'universities') {
+            bcHtml = '<span class="crumb active" onclick="resetHierarchy()">All Institutions</span>';
+            addBar.innerHTML = '<button class="btn btn-primary btn-sm" onclick="openAddUniversityModal()">+ University</button>';
+        } else if (hierarchy.level === 'faculties') {
+            const u = universities.find(x => x.id === hierarchy.uniId);
+            bcHtml = `<span class="crumb" onclick="goToLevel('universities')">All Institutions</span>
+                      <span class="crumb-sep">&gt;</span>
+                      <span class="crumb active">${escapeHtml(u ? u.name : '')}</span>`;
+            addBar.innerHTML = `<button class="btn btn-primary btn-sm" onclick="openAddFacultyModal()">+ Faculty</button>`;
+        } else if (hierarchy.level === 'courses') {
+            const u = universities.find(x => x.id === hierarchy.uniId);
+            const f = u && u.faculties.find(x => x.id === hierarchy.facultyId);
+            bcHtml = `<span class="crumb" onclick="goToLevel('universities')">All Institutions</span>
+                      <span class="crumb-sep">&gt;</span>
+                      <span class="crumb" onclick="goToLevel('faculties', '${hierarchy.uniId}')">${escapeHtml(u ? u.name : '')}</span>
+                      <span class="crumb-sep">&gt;</span>
+                      <span class="crumb active">${escapeHtml(f ? f.name : '')}</span>`;
+            addBar.innerHTML = `<button class="btn btn-primary btn-sm" onclick="openAddCourseModal()">+ Course</button>`;
+        } else if (hierarchy.level === 'units') {
+            const u = universities.find(x => x.id === hierarchy.uniId);
+            const f = u && u.faculties.find(x => x.id === hierarchy.facultyId);
+            const c = f && f.courses.find(x => x.id === hierarchy.courseId);
+            bcHtml = `<span class="crumb" onclick="goToLevel('universities')">All Institutions</span>
+                      <span class="crumb-sep">&gt;</span>
+                      <span class="crumb" onclick="goToLevel('faculties', '${hierarchy.uniId}')">${escapeHtml(u ? u.name : '')}</span>
+                      <span class="crumb-sep">&gt;</span>
+                      <span class="crumb" onclick="goToLevel('courses', '${hierarchy.uniId}', '${hierarchy.facultyId}')">${escapeHtml(f ? f.name : '')}</span>
+                      <span class="crumb-sep">&gt;</span>
+                      <span class="crumb active">${escapeHtml(c ? c.name : '')}</span>`;
+            addBar.innerHTML = `<button class="btn btn-primary btn-sm" onclick="openAddUnitModal()">+ Unit</button>`;
+        }
+        bc.innerHTML = bcHtml;
+
+        if (hierarchy.level === 'universities') {
+            universities.forEach(u => {
+                const item = document.createElement('li');
+                item.className = 'hierarchy-item university';
+                item.onclick = (ev) => { ev.stopPropagation(); goToLevel('faculties', u.id); };
+                const docCount = allDocuments.filter(d => d.university === u.name).length;
+                item.innerHTML = `
+                    <div class="hierarchy-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg></div>
+                    <span class="hierarchy-name">${escapeHtml(u.name)}</span>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span class="hierarchy-count">${docCount} documents</span>
+                        <div class="hierarchy-item-actions">
+                            <button class="icon-btn edit" title="Edit" onclick="editHierarchyItem('universities', '${u.id}', '${escapeHtmlQuotes(u.name)}')">&#9998;</button>
+                            <button class="icon-btn delete" title="Delete" onclick="deleteHierarchyItem('universities', '${u.id}', '${escapeHtmlQuotes(u.name)}')">&#10006;</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        } else if (hierarchy.level === 'faculties') {
+            const u = universities.find(x => x.id === hierarchy.uniId);
+            if (!u) { container.innerHTML = '<li style="padding:8px 0; color:var(--muted);">Institution not found.</li>'; return; }
+            u.faculties.forEach(f => {
+                const item = document.createElement('li');
+                item.className = 'hierarchy-item faculty';
+                item.onclick = (ev) => { ev.stopPropagation(); goToLevel('courses', hierarchy.uniId, f.id); };
+                const docCount = allDocuments.filter(d => d.faculty === f.name).length;
+                item.innerHTML = `
+                    <div class="hierarchy-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg></div>
+                    <span class="hierarchy-name">${escapeHtml(f.name)}</span>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span class="hierarchy-count">${docCount} documents</span>
+                        <div class="hierarchy-item-actions">
+                            <button class="icon-btn edit" title="Edit" onclick="editHierarchyItem('faculties', '${f.id}', '${escapeHtmlQuotes(f.name)}')">&#9998;</button>
+                            <button class="icon-btn delete" title="Delete" onclick="deleteHierarchyItem('faculties', '${f.id}', '${escapeHtmlQuotes(f.name)}')">&#10006;</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        } else if (hierarchy.level === 'courses') {
+            const u = universities.find(x => x.id === hierarchy.uniId);
+            const f = u && u.faculties.find(x => x.id === hierarchy.facultyId);
+            if (!f) { container.innerHTML = '<li style="padding:8px 0; color:var(--muted);">Faculty not found.</li>'; return; }
+            const facultyCourses = u.courses.filter(c => c.faculty_id === f.id);
+            facultyCourses.forEach(c => {
+                const item = document.createElement('li');
+                item.className = 'hierarchy-item course';
+                item.onclick = (ev) => { ev.stopPropagation(); goToLevel('units', hierarchy.uniId, hierarchy.facultyId, c.id); };
+                const docCount = allDocuments.filter(d => d.course === c.name).length;
+                item.innerHTML = `
+                    <div class="hierarchy-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="21" x2="21" y2="21"></line></svg></div>
+                    <span class="hierarchy-name">${escapeHtml(c.name)} ${c.code ? '(' + escapeHtml(c.code) + ')' : ''}</span>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span class="hierarchy-count">${docCount} documents</span>
+                        <div class="hierarchy-item-actions">
+                            <button class="icon-btn edit" title="Edit" onclick="editHierarchyItem('courses', '${c.id}', '${escapeHtmlQuotes(c.name)}')">&#9998;</button>
+                            <button class="icon-btn delete" title="Delete" onclick="deleteHierarchyItem('courses', '${c.id}', '${escapeHtmlQuotes(c.name)}')">&#10006;</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        } else if (hierarchy.level === 'units') {
+            const u = universities.find(x => x.id === hierarchy.uniId);
+            const f = u && u.faculties.find(x => x.id === hierarchy.facultyId);
+            const c = f && f.courses.find(x => x.id === hierarchy.courseId);
+            if (!c) { container.innerHTML = '<li style="padding:8px 0; color:var(--muted);">Course not found.</li>'; return; }
+            const courseUnits = u.units.filter(un => un.course_id === c.id);
+            courseUnits.forEach(un => {
+                const item = document.createElement('li');
+                item.className = 'hierarchy-item unit';
+                item.onclick = (ev) => { ev.stopPropagation(); goToUnit(hierarchy.uniId, hierarchy.facultyId, hierarchy.courseId, un.id); };
+                const docCount = allDocuments.filter(d => d.unit === un.name).length;
+                item.innerHTML = `
+                    <div class="hierarchy-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></div>
+                    <span class="hierarchy-name">${escapeHtml(un.code || un.name)} - ${escapeHtml(un.name)}</span>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span class="hierarchy-count">${docCount} documents</span>
+                        <div class="hierarchy-item-actions">
+                            <button class="icon-btn edit" title="Edit" onclick="editHierarchyItem('units', '${un.id}', '${escapeHtmlQuotes(un.code + ' - ' + un.name)}')">&#9998;</button>
+                            <button class="icon-btn delete" title="Delete" onclick="deleteHierarchyItem('units', '${un.id}', '${escapeHtmlQuotes(un.code + ' - ' + un.name)}')">&#10006;</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+    }
+
+    function renderContent() {
+        const title = document.getElementById('contentTitle');
+        const docsList = document.getElementById('docsList');
+        const addDocBtn = document.getElementById('addDocBtn');
+
+        let filtered = allDocuments;
+        if (hierarchy.level === 'universities' && hierarchy.uniId) {
+            const u = universities.find(x => x.id === hierarchy.uniId);
+            filtered = filtered.filter(d => d.university === u.name);
+            title.innerText = u ? u.name + ' - Documents' : 'Documents';
+        } else if (hierarchy.level === 'faculties') {
+            const u = universities.find(x => x.id === hierarchy.uniId);
+            const f = u && u.faculties.find(x => x.id === hierarchy.facultyId);
+            filtered = filtered.filter(d => d.faculty === f.name);
+            title.innerText = f ? f.name + ' - Documents' : 'Documents';
+        } else if (hierarchy.level === 'courses') {
+            const u = universities.find(x => x.id === hierarchy.uniId);
+            const f = u && u.faculties.find(x => x.id === hierarchy.facultyId);
+            const c = f && u.courses.find(x => x.id === hierarchy.courseId);
+            filtered = filtered.filter(d => d.course === c.name);
+            title.innerText = c ? c.name + ' - Documents' : 'Documents';
+        } else if (hierarchy.level === 'units') {
+            const u = universities.find(x => x.id === hierarchy.uniId);
+            const f = u && u.faculties.find(x => x.id === hierarchy.facultyId);
+            const c = f && u.courses.find(x => x.id === hierarchy.courseId);
+            const un = c && u.units.find(x => x.id === hierarchy.unitId);
+            filtered = filtered.filter(d => d.unit === un.name);
+            title.innerText = un ? un.name + ' - Documents' : 'Documents';
+        } else {
+            title.innerText = 'All Documents';
+        }
+
+        addDocBtn.style.display = hierarchy.level !== 'universities' ? 'inline-flex' : 'none';
+
+        docsList.innerHTML = '';
+        if (filtered.length === 0) {
+            docsList.innerHTML = '<div class="empty-state">No documents found.</div>';
+            return;
+        }
+        filtered.forEach(doc => {
+            const row = document.createElement('div');
+            row.className = 'material-row';
+            const typeClass = (doc.type || 'other').replace(/\s+/g, '_');
+            row.innerHTML = `
+                <div class="material-info">
+                    <span class="material-title">${escapeHtml(doc.title)}</span>
+                    <span class="material-meta">${escapeHtml(doc.fileName || '')} &bull; ${formatDate(doc.createdAt)}</span>
+                </div>
+                <span class="material-type ${typeClass}">${escapeHtml(doc.type || 'other')}</span>
+                <div style="display:flex; align-items:center; gap:6px;">
+                    <button class="icon-btn edit" title="Edit" onclick="editDocument('${doc.id}', '${escapeHtmlQuotes(doc.title)}')">&#9998;</button>
+                    <button class="icon-btn delete" title="Delete" onclick="deleteDocument('${doc.id}', '${escapeHtmlQuotes(doc.title)}')">&#10006;</button>
+                </div>
+            `;
+            docsList.appendChild(row);
+        });
+    }
+
+    function goToLevel(level, uniId, facultyId, courseId) {
+        hierarchy.level = level;
+        hierarchy.uniId = uniId || null;
+        hierarchy.facultyId = facultyId || null;
+        hierarchy.courseId = courseId || null;
+        hierarchy.unitId = null;
+        renderHierarchy();
+        renderContent();
+    }
+
+    function goToUnit(uniId, facultyId, courseId, unitId) {
+        hierarchy.level = 'units';
+        hierarchy.uniId = uniId;
+        hierarchy.facultyId = facultyId;
+        hierarchy.courseId = courseId;
+        hierarchy.unitId = unitId;
+        renderHierarchy();
+        renderContent();
+    }
+
+    function resetHierarchy() {
+        hierarchy = { level: 'universities', uniId: null, facultyId: null, courseId: null, unitId: null };
+        renderHierarchy();
+        renderContent();
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+    }
+    function escapeHtmlQuotes(str) { return String(str || '').replace(/'/g,'&#039;').replace(/"/g,'&quot;'); }
+    function formatDate(iso) { if (!iso) return ''; return new Date(iso).toLocaleDateString(); }
+
+    async function loadActivity() {
+        try {
+            const res = await fetch(`${API_BASE}/api/admin/activity`);
+            if (res.ok) {
+                const data = await res.json();
+                const acts = data.activity || [];
+                const container = document.getElementById('activityList');
+                container.innerHTML = '';
+                if (acts.length === 0) { container.innerHTML = '<div class="empty-state">No activity yet.</div>'; return; }
+                acts.forEach(a => {
+                    const el = document.createElement('div');
+                    el.className = 'material-row';
+                    el.innerHTML = `
+                        <div class="material-info">
+                            <span class="material-title">${escapeHtml(a.action)}</span>
+                            <span class="material-meta">${escapeHtml(a.display_name || 'System')} &bull; ${escapeHtml(a.entity_type || 'document')} #${escapeHtml(a.entity_id || '')}</span>
+                        </div>
+                        <span class="material-meta" style="color:var(--primary);">${new Date(a.created_at).toLocaleString()}</span>
+                    `;
+                    container.appendChild(el);
+                });
+            }
+        } catch {}
+    }
+
+    // ---------- Hierarchy CRUD (via document upload auto-creates entries) ----------
+    // Hierarchy entries are created implicitly when uploading documents.
+    // These modals allow explicit creation.
+
+    async function openAddUniversityModal() {
+        showPrompt('Add University', 'University name', async (name) => {
+            if (!name) return;
+            try {
+                const res = await fetch(`${API_BASE}/api/admin/universities`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    loadDashboard();
+                } else {
+                    showDialog('Notice', data.error || 'Failed to create university.');
+                }
+            } catch { showDialog('Notice', 'Network error.'); }
+        });
+    }
+
+    function openAddFacultyModal() {
+        showDialog('Notice', 'Faculties are created automatically when you upload a document. Fill in the Faculty field.');
+    }
+    function openAddCourseModal() {
+        showDialog('Notice', 'Courses are created automatically when you upload a document. Fill in the Course field.');
+    }
+    function openAddUnitModal() {
+        showDialog('Notice', 'Units are created automatically when you upload a document. Fill in the Unit field.');
+    }
+
+    function editHierarchyItem(type, id, currentName) {
+        const newName = prompt('Enter new name:', currentName);
+        if (!newName || !newName.trim() || newName === currentName) return;
+        showDialog('Notice', 'Renaming hierarchy entries is not supported directly. Upload a document with the new name to create it.');
+    }
+    function deleteHierarchyItem(type, id, displayName) {
+        showConfirm('Delete "' + displayName + '"? Documents under it will be unaffected.', () => {
+            showDialog('Notice', 'Deletion of hierarchy entries is not supported directly. Archive documents instead.');
+        });
+    }
+
+    // ---------- Document Upload ----------
+    let cloudinarySignature = null;
+    let currentUploadFile = null;
+
+    function openAddDocModal() {
+        document.getElementById('docForm').reset();
+        document.getElementById('docEditingId').value = '';
+        document.getElementById('docModalTitle').innerText = 'Upload Document';
+        document.getElementById('docSaveBtn').innerText = 'Publish Document';
+        document.getElementById('fileNameDisplay').innerText = '';
+        document.getElementById('cloudinaryStatus').innerText = '';
+        document.getElementById('docCloudinaryPublicId').value = '';
+        document.getElementById('docCloudinaryAssetId').value = '';
+        document.getElementById('docCloudinaryUrl').value = '';
+        document.getElementById('docCloudinaryBytes').value = '';
+        currentUploadFile = null;
+        cloudinarySignature = null;
+        populateHierarchySelects();
+        document.getElementById('docModal').classList.add('active');
+    }
+
+    function closeDocModal() { document.getElementById('docModal').classList.remove('active'); }
+
+    function closeEditDocModal() { document.getElementById('editDocModal').classList.remove('active'); }
+
+    async function populateHierarchySelects() {
+        try {
+            const res = await fetch(`${API_BASE}/api/admin/hierarchy`);
+            if (res.ok) {
+                const data = await res.json();
+                const hier = data.hierarchy || [];
+                const uniSel = document.getElementById('docUniversity');
+                const facSel = document.getElementById('docFaculty');
+                const courseSel = document.getElementById('docCourse');
+                const unitSel = document.getElementById('docUnit');
+                uniSel.innerHTML = '<option value="">Select university</option>';
+                facSel.innerHTML = '<option value="">Select faculty</option>';
+                courseSel.innerHTML = '<option value="">Select course</option>';
+                unitSel.innerHTML = '<option value="">Select unit</option>';
+                hier.forEach(u => {
+                    const opt = document.createElement('option'); opt.value = u.id; opt.textContent = u.name;
+                    uniSel.appendChild(opt);
+                });
+                uniSel.onchange = () => {
+                    const u = hier.find(x => x.id === uniSel.value);
+                    facSel.innerHTML = '<option value="">Select faculty</option>';
+                    courseSel.innerHTML = '<option value="">Select course</option>';
+                    unitSel.innerHTML = '<option value="">Select unit</option>';
+                    if (u) {
+                        u.faculties.forEach(f => { const o = document.createElement('option'); o.value = f.id; o.textContent = f.name; facSel.appendChild(o); });
+                        facSel.onchange = () => {
+                            const f = u.faculties.find(x => x.id === facSel.value);
+                            courseSel.innerHTML = '<option value="">Select course</option>';
+                            unitSel.innerHTML = '<option value="">Select unit</option>';
+                            if (f) {
+                                u.courses.filter(c => c.faculty_id === f.id).forEach(c => { const o = document.createElement('option'); o.value = c.id; o.textContent = c.name + (c.code ? ' (' + c.code + ')' : ''); courseSel.appendChild(o); });
+                                courseSel.onchange = () => {
+                                    const c = u.courses.find(x => x.id === courseSel.value);
+                                    unitSel.innerHTML = '<option value="">Select unit</option>';
+                                    if (c) {
+                                        u.units.filter(un => un.course_id === c.id).forEach(un => { const o = document.createElement('option'); o.value = un.id; o.textContent = un.code + ' - ' + un.name; unitSel.appendChild(o); });
+                                    }
+                                };
+                            }
+                        };
+                    }
+                };
+            }
+        } catch {}
+    }
+
+    document.getElementById('docFile').onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        document.getElementById('fileNameDisplay').innerText = file.name + ' (' + Math.round(file.size / 1024) + ' KB)';
+        currentUploadFile = file;
+        document.getElementById('cloudinaryStatus').innerText = 'Preparing signed upload...';
+
+        try {
+            const res = await fetch(`${API_BASE}/api/admin/upload-signature`, { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+            const sig = await res.json();
+            if (!res.ok || !sig.signature) throw new Error(sig.error || 'Failed to get upload signature.');
+            cloudinarySignature = sig;
+
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('api_key', sig.apiKey);
+            formData.append('timestamp', sig.timestamp);
+            formData.append('signature', sig.signature);
+            formData.append('public_id', sig.publicId);
+            formData.append('tags', sig.tags);
+            formData.append('resource_type', sig.resourceType);
+
+            const uploadRes = await fetch(`https://api.cloudinary.com/v1_1/${sig.cloudName}/raw/upload`, { method: 'POST', body: formData });
+            const uploadResult = await uploadRes.json();
+            if (!uploadRes.ok) throw new Error(uploadResult.error || 'Cloudinary upload failed.');
+
+            document.getElementById('docCloudinaryPublicId').value = uploadResult.public_id;
+            document.getElementById('docCloudinaryAssetId').value = uploadResult.asset_id || '';
+            document.getElementById('docCloudinaryUrl').value = uploadResult.secure_url;
+            document.getElementById('docCloudinaryBytes').value = uploadResult.bytes || 0;
+            document.getElementById('cloudinaryStatus').innerText = 'Uploaded to Cloudinary (' + Math.round(uploadResult.bytes / 1024) + ' KB).';
+            document.getElementById('cloudinaryStatus').style.color = 'var(--primary)';
+        } catch (err) {
+            document.getElementById('cloudinaryStatus').innerText = 'Upload failed: ' + err.message;
+            document.getElementById('cloudinaryStatus').style.color = 'var(--danger)';
+            currentUploadFile = null;
+            cloudinarySignature = null;
+        }
+    };
+
+    async function saveDocument() {
+        const title = document.getElementById('docTitle').value.trim();
+        if (!title) { showDialog('Notice', 'Title is required.'); return; }
+        const publicId = document.getElementById('docCloudinaryPublicId').value;
+        if (!publicId) { showDialog('Notice', 'Please upload a PDF file first.'); return; }
+
+        const btn = document.getElementById('docSaveBtn');
+        btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Publishing...';
+
+        const editingId = document.getElementById('docEditingId').value;
+        const uniSel = document.getElementById('docUniversity');
+        const facSel = document.getElementById('docFaculty');
+        const courseSel = document.getElementById('docCourse');
+        const unitSel = document.getElementById('docUnit');
+        const uniOpt = uniSel.options[uniSel.selectedIndex];
+        const facOpt = facSel.options[facSel.selectedIndex];
+        const courseOpt = courseSel.options[courseSel.selectedIndex];
+        const unitOpt = unitSel.options[unitSel.selectedIndex];
+
+        const payload = {
+            title,
+            description: document.getElementById('docDescription').value.trim(),
+            university: uniOpt.text,
+            faculty: facOpt.text,
+            course: courseOpt.text || null,
+            unit: unitOpt.text || null,
+            unitCode: unitOpt.text ? unitOpt.text.split(' - ')[0] : null,
+            yearOfStudy: null,
+            semester: Number(document.getElementById('docSemester').value) || null,
+            type: document.getElementById('docType').value,
+            academicYear: Number(document.getElementById('docYear').value) || new Date().getFullYear(),
+            examSession: document.getElementById('docExamSession').value.trim() || null,
+            fileName: currentUploadFile ? currentUploadFile.name : 'resource.pdf',
+            cloudinaryPublicId: publicId,
+            previewImageUrl: null,
+            access_tier: 'free',
+            price_minor: 0
+        };
+
+        try {
+            const res = await fetch(`${API_BASE}/api/admin/documents`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (res.ok) {
+                closeDocModal();
+                loadDashboard();
+            } else {
+                showDialog('Notice', data.error || 'Failed to publish document.');
+            }
+        } catch (err) {
+            showDialog('Notice', 'Network error: ' + err.message);
+        } finally {
+            btn.disabled = false; btn.innerText = 'Publish Document';
+        }
+    }
+
+    // ---------- Edit Document ----------
+    async function editDocument(id, currentTitle) {
+        const doc = allDocuments.find(d => d.id === id);
+        if (!doc) return;
+        document.getElementById('editDocId').value = doc.id;
+        document.getElementById('editDocTitle').value = doc.title;
+        document.getElementById('editDocDescription').value = doc.description || '';
+        document.getElementById('editDocType').value = doc.type || 'other';
+        document.getElementById('editDocStatus').value = doc.status || 'published';
+        document.getElementById('editDocAccessTier').value = doc.access_tier || 'free';
+        document.getElementById('editDocModal').classList.add('active');
+    }
+
+    async function updateDocument() {
+        const id = document.getElementById('editDocId').value;
+        const title = document.getElementById('editDocTitle').value.trim();
+        if (!title) { showDialog('Notice', 'Title is required.'); return; }
+        const btn = document.querySelector('#editDocModal .btn-primary');
+        btn.disabled = true;
+        try {
+            const res = await fetch(`${API_BASE}/api/admin/documents/${id}`, {
+                method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    title,
+                    description: document.getElementById('editDocDescription').value.trim(),
+                    document_type: document.getElementById('editDocType').value,
+                    academic_year: document.getElementById('editDocYear') ? Number(document.getElementById('editDocYear').value) : null,
+                    semester: document.getElementById('editDocSemester') ? Number(document.getElementById('editDocSemester').value) : null,
+                    status: document.getElementById('editDocStatus').value,
+                    access_tier: document.getElementById('editDocAccessTier').value,
+                    price_minor: 0
+                })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                closeEditDocModal();
+                loadDashboard();
+            } else {
+                showDialog('Notice', data.error || 'Failed to update document.');
+            }
+        } catch (err) { showDialog('Notice', 'Network error: ' + err.message); }
+        finally { btn.disabled = false; }
+    }
+
+    async function deleteDocument(id, title) {
+        showConfirm('Delete "' + title + '"? This removes the PDF from Cloudinary too.', async () => {
+            try {
+                const res = await fetch(`${API_BASE}/api/admin/documents/${id}`, { method: 'DELETE' });
+                if (res.ok) { loadDashboard(); }
+                else { const d = await res.json(); showDialog('Notice', d.error || 'Failed to delete.'); }
+            } catch { showDialog('Notice', 'Network error.'); }
+        });
+    }
+
+    // Start
+    checkAuth();
+</script>
+
+<!-- Custom Dialog Modal -->
+<div class="modal-overlay" id="dialogModal">
+    <div class="modal-card" style="max-width: 480px;">
+        <div class="modal-header" style="border-bottom: 1px solid var(--line);">
+            <h3 id="dialogTitle">Notice</h3>
+            <button class="modal-close" onclick="closeDialog()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p id="dialogMessage" style="font-size: 14px; line-height: 1.5; color: var(--dark);"></p>
+            <input type="text" id="dialogInput" placeholder="" style="display: none; width: 100%; padding: 8px; margin-top: 10px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 14px;" />
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="dialogCancelBtn" style="display: none;">Cancel</button>
+            <button class="btn btn-primary" id="dialogOkBtn">OK</button>
+        </div>
+    </div>
+</div>
+
+<!-- Custom Confirm Dialog Modal -->
+<div class="modal-overlay" id="confirmModal">
+    <div class="modal-card" style="max-width: 480px;">
+        <div class="modal-header" style="border-bottom: 1px solid var(--line); background: var(--danger-bg);">
+            <h3 id="confirmTitle" style="color: var(--danger);">Confirm Action</h3>
+            <button class="modal-close" onclick="closeConfirm()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p id="confirmMessage" style="font-size: 14px; line-height: 1.5; color: var(--dark);"></p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeConfirm()">Cancel</button>
+            <button class="btn btn-danger" id="confirmOkBtn">Delete</button>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

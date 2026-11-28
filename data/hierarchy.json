@@ -1,0 +1,108 @@
+[
+  {
+    "id": "university-of-nairobi",
+    "name": "University of Nairobi",
+    "faculties": [
+      {
+        "id": "school-of-computing-informatics",
+        "name": "School of Computing & Informatics",
+        "departments": [
+          {
+            "id": "department-of-computer-science",
+            "name": "Department of Computer Science",
+            "units": [
+              {
+                "code": "BCS 201",
+                "name": "Data Structures and Algorithms"
+              },
+              {
+                "code": "BIT 301",
+                "name": "Database Management Systems"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "school-of-law-governance",
+        "name": "School of Law & Governance",
+        "departments": [
+          {
+            "id": "department-of-law",
+            "name": "Department of Law",
+            "units": [
+              {
+                "code": "LAW 101",
+                "name": "Constitutional Law of Kenya"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "kenyatta-university",
+    "name": "Kenyatta University",
+    "faculties": [
+      {
+        "id": "school-of-business-economics",
+        "name": "School of Business & Economics",
+        "departments": [
+          {
+            "id": "department-of-accounting-finance",
+            "name": "Department of Accounting & Finance",
+            "units": [
+              {
+                "code": "BBA 101",
+                "name": "Financial Accounting I"
+              },
+              {
+                "code": "BBA 304",
+                "name": "Business Law & Commercial Practice"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "school-of-health-biomedical-sciences",
+        "name": "School of Health & Biomedical Sciences",
+        "departments": [
+          {
+            "id": "department-of-human-anatomy",
+            "name": "Department of Human Anatomy",
+            "units": [
+              {
+                "code": "MED 201",
+                "name": "Human Anatomy & Physiology"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "moi-university",
+    "name": "Moi University",
+    "faculties": [
+      {
+        "id": "school-of-engineering-architecture",
+        "name": "School of Engineering & Architecture",
+        "departments": [
+          {
+            "id": "department-of-mathematics",
+            "name": "Department of Mathematics",
+            "units": [
+              {
+                "code": "ENG 101",
+                "name": "Engineering Mathematics I (Calculus & Vectors)"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]
