@@ -243,6 +243,128 @@ module.exports = async function handle(req,res,pathname,url) {
       return true;
     }
 
+    if (pathname === '/api/admin/universities' && method === 'POST') {
+      const admin = await requireAdmin(req, res);
+      if (!admin) return true;
+      const input = await body(req);
+      const name = String(input.name || '').trim();
+      if (!name) { reply(res, 400, {error: 'University name is required.'}); return true; }
+      const existing = await query('SELECT id FROM universities WHERE slug=$1', [slug(name)]);
+      if (existing.rowCount) { reply(res, 409, {error: 'University already exists.'}); return true; }
+      const inserted = await query('INSERT INTO universities(name,slug) VALUES($1,$2) RETURNING id,name,slug', [name, slug(name)]);
+      await audit(admin,'university.create',inserted.rows[0].id,{name});
+      reply(res, 201, {success:true,university:inserted.rows[0]});
+      return true;
+    }
+
+    if (pathname === '/api/admin/faculties' && method === 'POST') {
+      const admin = await requireAdmin(req, res);
+      if (!admin) return true;
+      const input = await body(req);
+      const universityId = input.universityId;
+      const name = String(input.name || '').trim();
+      if (!universityId || !name) { reply(res, 400, {error: 'universityId and name are required.'}); return true; }
+      const uni = await query('SELECT id FROM universities WHERE id=$1 AND is_active=TRUE', [universityId]);
+      if (!uni.rowCount) { reply(res, 404, {error: 'University not found.'}); return true; }
+      const existing = await query('SELECT id FROM faculties WHERE university_id=$1 AND slug=$2', [universityId, slug(name)]);
+      if (existing.rowCount) { reply(res, 409, {error: 'Faculty already exists in this university.'}); return true; }
+      const inserted = await query('INSERT INTO faculties(university_id,name,slug) VALUES($1,$2,$3) RETURNING id,name,slug', [universityId, name, slug(name)]);
+      await audit(admin,'faculty.create',inserted.rows[0].id,{name, universityId});
+      reply(res, 201, {success:true,faculty:inserted.rows[0]});
+      return true;
+    }
+
+    if (pathname === '/api/admin/courses' && method === 'POST') {
+      const admin = await requireAdmin(req, res);
+      if (!admin) return true;
+      const input = await body(req);
+      const universityId = input.universityId;
+      const facultyId = input.facultyId || null;
+      const name = String(input.name || '').trim();
+      const code = String(input.code || '').trim() || null;
+      if (!universityId || !name) { reply(res, 400, {error: 'universityId and name are required.'}); return true; }
+      const uni = await query('SELECT id FROM universities WHERE id=$1 AND is_active=TRUE', [universityId]);
+      if (!uni.rowCount) { reply(res, 404, {error: 'University not found.'}); return true; }
+      if (facultyId) {
+        const fac = await query('SELECT id FROM faculties WHERE id=$1 AND university_id=$2 AND is_active=TRUE', [facultyId, universityId]);
+        if (!fac.rowCount) { reply(res, 404, {error: 'Faculty not found in this university.'}); return true; }
+      }
+      const existing = await query('SELECT id FROM courses WHERE university_id=$1 AND slug=$2', [universityId, slug(name)]);
+      if (existing.rowCount) { reply(res, 409, {error: 'Course already exists in this university.'}); return true; }
+      const inserted = await query('INSERT INTO courses(university_id,faculty_id,name,slug) VALUES($1,$2,$3,$4) RETURNING id,name,code,slug,faculty_id', [universityId, facultyId, name, slug(name)]);
+      await audit(admin,'course.create',inserted.rows[0].id,{name, universityId, facultyId});
+      reply(res, 201, {success:true,course:inserted.rows[0]});
+      return true;
+    }
+
+    if (pathname === '/api/admin/units' && method === 'POST') {
+      const admin = await requireAdmin(req, res);
+      if (!admin) return true;
+      const input = await body(req);
+      const courseId = input.courseId;
+      const name = String(input.name || '').trim();
+      const code = String(input.code || '').trim() || null;
+      const yearOfStudy = input.yearOfStudy ? Number(input.yearOfStudy) : null;
+      const semester = input.semester ? Number(input.semester) : null;
+      if (!courseId || !name) { reply(res, 400, {error: 'courseId and name are required.'}); return true; }
+      const course = await query('SELECT c.id,c.university_id FROM courses c WHERE c.id=$1 AND c.is_active=TRUE', [courseId]);
+      if (!course.rowCount) { reply(res, 404, {error: 'Course not found.'}); return true; }
+      const existing = await query('SELECT id FROM units WHERE course_id=$1 AND slug=$2', [courseId, slug(name)]);
+      if (existing.rowCount) { reply(res, 409, {error: 'Unit already exists in this course.'}); return true; }
+      const inserted = await query('INSERT INTO units(course_id,code,name,slug,year_of_study,semester) VALUES($1,$2,$3,$4,$5,$6) RETURNING id,code,name,slug,course_id,year_of_study,semester', [courseId, code, name, slug(name), yearOfStudy, semester]);
+      await audit(admin,'unit.create',inserted.rows[0].id,{name, courseId, code});
+      reply(res, 201, {success:true,unit:inserted.rows[0]});
+      return true;
+    }
+
+    const uniMatch = pathname.match(/^\/api\/admin\/universities\/([0-9a-f-]+)$/i);
+    if (uniMatch && method === 'DELETE') {
+      const admin = await requireAdmin(req, res);
+      if (!admin) return true;
+      const docs = await query('SELECT id FROM documents WHERE university_id=$1', [uniMatch[1]]);
+      if (docs.rowCount) { reply(res, 409, {error: 'Cannot delete university with existing documents.'}); return true; }
+      await query('DELETE FROM universities WHERE id=$1', [uniMatch[1]]);
+      await audit(admin,'university.delete',uniMatch[1]);
+      reply(res, 200, {success:true});
+      return true;
+    }
+
+    const facMatch = pathname.match(/^\/api\/admin\/faculties\/([0-9a-f-]+)$/i);
+    if (facMatch && method === 'DELETE') {
+      const admin = await requireAdmin(req, res);
+      if (!admin) return true;
+      const docs = await query('SELECT id FROM documents WHERE faculty_id=$1', [facMatch[1]]);
+      if (docs.rowCount) { reply(res, 409, {error: 'Cannot delete faculty with existing documents.'}); return true; }
+      await query('DELETE FROM faculties WHERE id=$1', [facMatch[1]]);
+      await audit(admin,'faculty.delete',facMatch[1]);
+      reply(res, 200, {success:true});
+      return true;
+    }
+
+    const courseMatch = pathname.match(/^\/api\/admin\/courses\/([0-9a-f-]+)$/i);
+    if (courseMatch && method === 'DELETE') {
+      const admin = await requireAdmin(req, res);
+      if (!admin) return true;
+      const docs = await query('SELECT id FROM documents WHERE course_id=$1', [courseMatch[1]]);
+      if (docs.rowCount) { reply(res, 409, {error: 'Cannot delete course with existing documents.'}); return true; }
+      await query('DELETE FROM courses WHERE id=$1', [courseMatch[1]]);
+      await audit(admin,'course.delete',courseMatch[1]);
+      reply(res, 200, {success:true});
+      return true;
+    }
+
+    const unitMatch = pathname.match(/^\/api\/admin\/units\/([0-9a-f-]+)$/i);
+    if (unitMatch && method === 'DELETE') {
+      const admin = await requireAdmin(req, res);
+      if (!admin) return true;
+      const docs = await query('SELECT id FROM documents WHERE unit_id=$1', [unitMatch[1]]);
+      if (docs.rowCount) { reply(res, 409, {error: 'Cannot delete unit with existing documents.'}); return true; }
+      await query('DELETE FROM units WHERE id=$1', [unitMatch[1]]);
+      await audit(admin,'unit.delete',unitMatch[1]);
+      reply(res, 200, {success:true});
+      return true;
+    }
+
     if (pathname === '/api/admin/documents' && method === 'GET') {
       const admin = await requireAdmin(req, res);
       if (!admin) return true;

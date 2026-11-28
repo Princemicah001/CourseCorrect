@@ -557,6 +557,19 @@
             });
             const data = await res.json();
             if (res.ok && data.success) {
+                isAuthenticated = true;
+                document.getElementById('adminEmail').innerText = data.admin.email;
+                signinView.classList.add('hidden');
+                appView.classList.remove('hidden');
+                loadDashboard();
+            } else {
+                showSignIn();
+            }
+        } catch {
+            showSignIn();
+        }
+    }
+
     function showDialog(title, message) {
         document.getElementById('dialogTitle').innerText = title || 'Notice';
         document.getElementById('dialogMessage').innerText = message || '';
@@ -564,6 +577,9 @@
     }
     function closeDialog() {
         document.getElementById('dialogModal').classList.remove('active');
+        document.getElementById('dialogInput').style.display = 'none';
+        document.getElementById('dialogCancelBtn').style.display = 'none';
+        window._pendingPrompt = null;
     }
     function showConfirm(message, onConfirm, okLabel = 'Delete') {
         document.getElementById('confirmTitle').innerText = 'Confirm Action';
@@ -576,6 +592,35 @@
         document.getElementById('confirmModal').classList.remove('active');
         window._pendingConfirm = null;
     }
+    function showPrompt(title, placeholder, onOk) {
+        document.getElementById('dialogTitle').innerText = title || 'Enter value';
+        document.getElementById('dialogMessage').innerText = '';
+        const input = document.getElementById('dialogInput');
+        input.placeholder = placeholder || '';
+        input.value = '';
+        input.style.display = 'block';
+        document.getElementById('dialogCancelBtn').style.display = 'inline-block';
+        document.getElementById('dialogOkBtn').innerText = 'OK';
+        window._pendingPrompt = onOk;
+        document.getElementById('dialogModal').classList.add('active');
+        input.focus();
+    }
+    document.getElementById('dialogOkBtn').onclick = () => {
+        if (window._pendingPrompt) {
+            const val = document.getElementById('dialogInput').value.trim();
+            document.getElementById('dialogInput').style.display = 'none';
+            document.getElementById('dialogCancelBtn').style.display = 'none';
+            window._pendingPrompt(val);
+            window._pendingPrompt = null;
+        }
+        closeDialog();
+    };
+    document.getElementById('dialogCancelBtn').onclick = () => {
+        document.getElementById('dialogInput').style.display = 'none';
+        document.getElementById('dialogCancelBtn').style.display = 'none';
+        window._pendingPrompt = null;
+        closeDialog();
+    };
     document.getElementById('confirmOkBtn').onclick = () => {
         if (window._pendingConfirm) {
             window._pendingConfirm();
@@ -592,18 +637,6 @@
     });
 
     checkAuth();
-            } else {
-                document.getElementById('signinError').innerText = data.error || 'Sign in failed.';
-                document.getElementById('signinError').style.display = 'block';
-            }
-        } catch (err) {
-            document.getElementById('signinError').innerText = 'Network error.';
-            document.getElementById('signinError').style.display = 'block';
-        } finally {
-            btn.disabled = false;
-            btn.innerText = 'Sign In';
-        }
-    };
 
     async function handleLogout() {
         try {
@@ -906,12 +939,23 @@
     // Hierarchy entries are created implicitly when uploading documents.
     // These modals allow explicit creation.
 
-    function openAddUniversityModal() {
-        const name = prompt('Enter university name:');
-        if (!name || !name.trim()) return;
-        // Create by uploading a placeholder document is not ideal; instead we seed via document upload.
-        // For now, show info.
-        showDialog('Notice', 'Universities are created automatically when you upload a document. Fill in the University field in the upload form.');
+    async function openAddUniversityModal() {
+        showPrompt('Add University', 'University name', async (name) => {
+            if (!name) return;
+            try {
+                const res = await fetch(`${API_BASE}/api/admin/universities`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    loadDashboard();
+                } else {
+                    showDialog('Notice', data.error || 'Failed to create university.');
+                }
+            } catch { showDialog('Notice', 'Network error.'); }
+        });
     }
 
     function openAddFacultyModal() {
@@ -1170,9 +1214,11 @@
         </div>
         <div class="modal-body">
             <p id="dialogMessage" style="font-size: 14px; line-height: 1.5; color: var(--dark);"></p>
+            <input type="text" id="dialogInput" placeholder="" style="display: none; width: 100%; padding: 8px; margin-top: 10px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 14px;" />
         </div>
         <div class="modal-footer">
-            <button class="btn btn-primary" onclick="closeDialog()">OK</button>
+            <button class="btn btn-secondary" id="dialogCancelBtn" style="display: none;">Cancel</button>
+            <button class="btn btn-primary" id="dialogOkBtn">OK</button>
         </div>
     </div>
 </div>
