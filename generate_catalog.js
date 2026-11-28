@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-function createPdfBuffer({ title, unitCode, unitName, faculty, type, price, year, semester, pages, hasSolutions, previewQuestions }) {
+function createPdfBuffer({ title, unitCode, unitName, faculty, type, year, semester, pages, hasSolutions, previewQuestions }) {
     const lines = [
         `Course KENYA - STUDENT RESOURCE PORTAL`,
         `CONFIDENTIAL & VERIFIED ACADEMIC RESOURCE`,
@@ -10,7 +10,6 @@ function createPdfBuffer({ title, unitCode, unitName, faculty, type, price, year
         `COURSE UNIT: ${unitCode} - ${unitName}`,
         `EXAMINATION TYPE: ${type.toUpperCase()}`,
         `ACADEMIC YEAR: ${year} | ${semester.toUpperCase()}`,
-        `PRICE: KES ${price}.00 (PAID & VERIFIED)`,
         `SOLUTIONS: ${hasSolutions ? 'COMPREHENSIVE MARKING SCHEME INCLUDED' : 'QUESTION PAPER ONLY'}`,
         `TOTAL PAGES: ${pages} PAGES | WATERMARK: COURSE GENUINE COPY`,
         `============================================================`,
@@ -56,8 +55,7 @@ function createPdfBuffer({ title, unitCode, unitName, faculty, type, price, year
         lines.push(`============================================================`);
     }
     lines.push(``);
-    lines.push(`Powered by Course Kenya - Instant M-Pesa Exam Delivery`);
-    lines.push(`Contact Support: +254 700 000 000 | support@course.co.ke`);
+    lines.push(`Powered by Course Correct - Student Exam Resource Portal`);
 
     // PDF stream text generator
     let streamText = `BT\n/F1 10 Tf\n50 780 Td\n`;
@@ -130,7 +128,6 @@ const materials = [
         title: 'BCS 201: Data Structures & Algorithms - Main Examination (April 2024)',
         type: 'Past Paper',
         category: 'past-paper',
-        price: 200,
         year: 2024,
         semester: 'Semester 2',
         institution: 'University Examination Board',
@@ -156,7 +153,6 @@ const materials = [
         title: 'BCS 201: Data Structures & Algorithms - Main Examination (Nov 2023)',
         type: 'Past Paper',
         category: 'past-paper',
-        price: 200,
         year: 2023,
         semester: 'Semester 1',
         institution: 'University Examination Board',
@@ -180,7 +176,6 @@ const materials = [
         title: 'BCS 201: CAT 1 (Continuous Assessment Test) - Arrays, Stacks & Queues',
         type: 'CAT',
         category: 'cat',
-        price: 25,
         year: 2024,
         semester: 'Semester 2',
         institution: 'Department of Computer Science',
@@ -204,7 +199,6 @@ const materials = [
         title: 'BCS 201: CAT 2 - Binary Search Trees & Graph Traversals',
         type: 'CAT',
         category: 'cat',
-        price: 25,
         year: 2024,
         semester: 'Semester 2',
         institution: 'Department of Computer Science',
@@ -228,7 +222,6 @@ const materials = [
         title: 'BCS 201: Special & Supplementary Examination (August 2024)',
         type: 'Special Exam',
         category: 'special',
-        price: 250,
         year: 2024,
         semester: 'Special Session',
         institution: 'University Examination Board',
@@ -255,7 +248,6 @@ const materials = [
         title: 'BIT 301: Database Management Systems - Main Examination (2024)',
         type: 'Past Paper',
         category: 'past-paper',
-        price: 200,
         year: 2024,
         semester: 'Semester 1',
         institution: 'Faculty of Information Technology',
@@ -279,7 +271,6 @@ const materials = [
         title: 'BIT 301: CAT 1 - ER Modeling & Relational Schema Design',
         type: 'CAT',
         category: 'cat',
-        price: 25,
         year: 2024,
         semester: 'Semester 1',
         institution: 'Faculty of Information Technology',
@@ -303,7 +294,6 @@ const materials = [
         title: 'BIT 301: Special / Supplementary Examination - Database Systems',
         type: 'Special Exam',
         category: 'special',
-        price: 250,
         year: 2024,
         semester: 'Special Session',
         institution: 'University Examination Board',
@@ -330,7 +320,6 @@ const materials = [
         title: 'BBA 101: Financial Accounting I - Main Examination (2024)',
         type: 'Past Paper',
         category: 'past-paper',
-        price: 200,
         year: 2024,
         semester: 'Semester 1',
         institution: 'School of Business & Economics',
@@ -354,7 +343,6 @@ const materials = [
         title: 'BBA 101: CAT 1 - Double Entry System & Bank Reconciliation',
         type: 'CAT',
         category: 'cat',
-        price: 25,
         year: 2024,
         semester: 'Semester 1',
         institution: 'Department of Accounting & Finance',
@@ -377,7 +365,6 @@ const materials = [
         title: 'BBA 101: Special & Supplementary Examination - Financial Accounting I',
         type: 'Special Exam',
         category: 'special',
-        price: 250,
         year: 2024,
         semester: 'Special Session',
         institution: 'University Examination Board',
@@ -403,7 +390,6 @@ const materials = [
         title: 'BBA 304: Business Law - Main Examination (2024)',
         type: 'Past Paper',
         category: 'past-paper',
-        price: 200,
         year: 2024,
         semester: 'Semester 2',
         institution: 'School of Business & Economics',
@@ -427,7 +413,6 @@ const materials = [
         title: 'BBA 304: CAT 1 - Sources of Kenyan Law & Law of Torts',
         type: 'CAT',
         category: 'cat',
-        price: 25,
         year: 2024,
         semester: 'Semester 2',
         institution: 'School of Business & Economics',
@@ -450,7 +435,6 @@ const materials = [
         title: 'BBA 304: Special Examination - Business Law & Commercial Practice',
         type: 'Special Exam',
         category: 'special',
-        price: 250,
         year: 2024,
         semester: 'Special Session',
         institution: 'University Examination Board',
@@ -476,7 +460,6 @@ const materials = [
         title: 'ENG 101: Engineering Mathematics I - Main Examination (2024)',
         type: 'Past Paper',
         category: 'past-paper',
-        price: 200,
         year: 2024,
         semester: 'Semester 1',
         institution: 'Faculty of Engineering',
@@ -500,7 +483,6 @@ const materials = [
         title: 'ENG 101: CAT 1 - Limits, Continuity & Implicit Differentiation',
         type: 'CAT',
         category: 'cat',
-        price: 25,
         year: 2024,
         semester: 'Semester 1',
         institution: 'Department of Mathematics',
@@ -523,7 +505,6 @@ const materials = [
         title: 'ENG 101: Special & Supplementary Exam - Engineering Mathematics I',
         type: 'Special Exam',
         category: 'special',
-        price: 250,
         year: 2024,
         semester: 'Special Session',
         institution: 'University Examination Board',
@@ -549,7 +530,6 @@ const materials = [
         title: 'MED 201: Human Anatomy & Physiology - Main Examination (2024)',
         type: 'Past Paper',
         category: 'past-paper',
-        price: 200,
         year: 2024,
         semester: 'Semester 2',
         institution: 'School of Health Sciences',
@@ -573,7 +553,6 @@ const materials = [
         title: 'MED 201: CAT 1 - Cellular Physiology & Musculoskeletal System',
         type: 'CAT',
         category: 'cat',
-        price: 25,
         year: 2024,
         semester: 'Semester 2',
         institution: 'Department of Human Anatomy',
@@ -596,7 +575,6 @@ const materials = [
         title: 'MED 201: Special & Supplementary Exam - Anatomy & Physiology',
         type: 'Special Exam',
         category: 'special',
-        price: 250,
         year: 2024,
         semester: 'Special Session',
         institution: 'Faculty of Medicine',
@@ -622,7 +600,6 @@ const materials = [
         title: 'LAW 101: Constitutional Law - Main Examination (2024)',
         type: 'Past Paper',
         category: 'past-paper',
-        price: 200,
         year: 2024,
         semester: 'Semester 1',
         institution: 'School of Law',
@@ -646,7 +623,6 @@ const materials = [
         title: 'LAW 101: CAT 1 - The Bill of Rights & Constitutionalism',
         type: 'CAT',
         category: 'cat',
-        price: 25,
         year: 2024,
         semester: 'Semester 1',
         institution: 'School of Law',
@@ -669,7 +645,6 @@ const materials = [
         title: 'LAW 101: Special & Supplementary Exam - Constitutional Law',
         type: 'Special Exam',
         category: 'special',
-        price: 250,
         year: 2024,
         semester: 'Special Session',
         institution: 'School of Law',
@@ -684,6 +659,21 @@ const materials = [
         ]
     }
 ];
+
+// Assign real institution & department hierarchy per faculty
+const institutionMap = {
+    computing: { institution: 'University of Nairobi', department: 'Department of Computer Science' },
+    business: { institution: 'Kenyatta University', department: 'Department of Accounting & Finance' },
+    engineering: { institution: 'Moi University', department: 'Department of Mathematics' },
+    health: { institution: 'Kenyatta University', department: 'Department of Human Anatomy' },
+    law: { institution: 'University of Nairobi', department: 'Department of Law' }
+};
+
+materials.forEach(m => {
+    const info = institutionMap[m.facultyId] || { institution: 'University Examination Board', department: 'General Department' };
+    m.institution = info.institution;
+    m.department = info.department;
+});
 
 // Write materials.json
 fs.writeFileSync(path.join(__dirname, 'data', 'materials.json'), JSON.stringify(materials, null, 2), 'utf8');
