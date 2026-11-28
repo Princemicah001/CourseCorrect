@@ -221,6 +221,28 @@ module.exports = async function handle(req,res,pathname,url) {
       return true;
     }
 
+    if (pathname === '/api/admin/hierarchy' && method === 'GET') {
+      const admin = await requireAdmin(req, res);
+      if (!admin) return true;
+      const universities = await query('SELECT id,name,slug FROM universities WHERE is_active=TRUE ORDER BY name');
+      const result = [];
+      for (const u of universities.rows) {
+        const campuses = await query('SELECT id,name,slug FROM campuses WHERE university_id=$1 AND is_active=TRUE ORDER BY name', [u.id]);
+        const faculties = await query('SELECT id,name,slug FROM faculties WHERE university_id=$1 AND is_active=TRUE ORDER BY name', [u.id]);
+        const courses = await query('SELECT c.id,c.name,c.code,c.slug,c.faculty_id,f.name AS faculty_name FROM courses c LEFT JOIN faculties f ON f.id=c.faculty_id WHERE c.university_id=$1 AND c.is_active=TRUE ORDER BY c.name', [u.id]);
+        const units = await query('SELECT un.id,un.code,un.name,un.slug,un.course_id,c.name AS course_name FROM units un LEFT JOIN courses c ON c.id=un.course_id WHERE un.is_active=TRUE AND (c.university_id=$1 OR c.university_id IS NULL) ORDER BY un.name', [u.id]);
+        result.push({
+          id: u.id, name: u.name, slug: u.slug,
+          campuses: campuses.rows,
+          faculties: faculties.rows,
+          courses: courses.rows,
+          units: units.rows
+        });
+      }
+      reply(res, 200, {hierarchy: result});
+      return true;
+    }
+
     if (pathname === '/api/admin/documents' && method === 'GET') {
       const admin = await requireAdmin(req, res);
       if (!admin) return true;

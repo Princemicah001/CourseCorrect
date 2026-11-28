@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Course Correct | University Past Papers, CATs & Special Exams</title>
-    <meta name="description" content="Course Correct is a student exam resource portal. Get verified past papers, CATs, and Special exams organized by institution, faculty, department, and unit.">
+    <meta name="description" content="Course Correct is a student exam resource portal. Get verified past papers, CATs, and Special exams organized by university, faculty, course, and unit.">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2300875a'%3E%3Cpath d='M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z'/%3E%3Cpath fill='%23ffffff' d='M6 6h10v2H6zm0 4h10v2H6zm0 4h7v2H6z'/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -765,6 +765,22 @@
             background: var(--primary-hover);
         }
 
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 16px;
+        }
+
+        .pagination-btn {
+            width: 32px; height: 32px; border-radius: 6px; border: 1px solid var(--border);
+            background: #ffffff; color: var(--text-main); cursor: pointer; font-size: 13px; font-weight: 600;
+        }
+        .pagination-btn:hover { background: #f4f5f7; }
+        .pagination-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .pagination-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
         /* Modals & Overlays */
         .modal-overlay {
             position: fixed;
@@ -884,9 +900,7 @@
         @media (max-width: 600px) {
             .container { padding: 0 12px; }
             .header-inner { padding: 10px 0; gap: 8px; }
-            .nav-search { width: 100%; }
             .hero-title { font-size: 22px; line-height: 1.25; }
-            .hero { padding: 18px 0 14px; }
             .hero-grid { gap: 14px; }
             .app-body { padding: 14px 0 32px; }
             .content-area { gap: 14px; }
@@ -1149,7 +1163,7 @@
 
                     <div class="view-filters">
                         <button class="filter-btn active" data-cat="all" onclick="filterByCategory('all')">All Resources</button>
-                        <button class="filter-btn" data-cat="past-paper" onclick="filterByCategory('past-paper')">Past Papers</button>
+                        <button class="filter-btn" data-cat="past_paper" onclick="filterByCategory('past_paper')">Past Papers</button>
                         <button class="filter-btn" data-cat="cat" onclick="filterByCategory('cat')">CATs</button>
                         <button class="filter-btn" data-cat="special" onclick="filterByCategory('special')">Special Exams</button>
                     </div>
@@ -1164,6 +1178,7 @@
                     <div class="files-grid" id="filesGridContainer">
                         <!-- Populated dynamically -->
                     </div>
+                    <div class="pagination" id="paginationContainer"></div>
                 </div>
 
                 <!-- Hierarchy Grid (Institutions / Faculties / Departments / Units) -->
@@ -1237,116 +1252,76 @@
         }
         const API_BASE = getApiBase();
 
-        let allMaterials = [];
-        let institutionsTree = [];
-        let hierarchy = { level: 'institutions', instId: null, facId: null, deptId: null, unitCode: null };
+        let allDocuments = [];
+        let hierarchy = { level: 'universities', uniId: null, facultyId: null, courseId: null, unitId: null };
         let currentCategory = 'all';
         let activePreviewDoc = null;
+        let currentOffset = 0;
+        let currentLimit = 100;
+        let currentTotal = 0;
+        let currentHasMore = false;
+        let currentFilters = { q: '', university: '', faculty: '', type: '', year: '' };
 
         document.addEventListener('DOMContentLoaded', async () => {
             await loadMaterials();
-            setupLiveUpdates();
             setupSearch();
         });
 
-        function buildInstitutionsTree(items) {
-            const institutions = {};
-            for (const item of items) {
-                const instName = item.institution || 'University Examination Board';
-                const instId = item.institutionId || instName.toLowerCase().replace(/[^a-z0-9]/g, '-');
-                if (!institutions[instId]) {
-                    institutions[instId] = { id: instId, name: instName, faculties: {} };
-                }
-                const inst = institutions[instId];
-
-                const fName = item.faculty;
-                const fId = item.facultyId || fName.toLowerCase().replace(/[^a-z0-9]/g, '-');
-                if (!inst.faculties[fId]) {
-                    inst.faculties[fId] = { id: fId, name: fName, departments: {} };
-                }
-                const fac = inst.faculties[fId];
-
-                const deptName = item.department || 'General Department';
-                const deptId = item.departmentId || deptName.toLowerCase().replace(/[^a-z0-9]/g, '-');
-                if (!fac.departments[deptId]) {
-                    fac.departments[deptId] = { id: deptId, name: deptName, units: {} };
-                }
-                const dept = fac.departments[deptId];
-
-                if (!dept.units[item.unitCode]) {
-                    dept.units[item.unitCode] = {
-                        code: item.unitCode,
-                        name: item.unitName,
-                        pastPapersCount: 0,
-                        catsCount: 0,
-                        specialCount: 0,
-                        totalCount: 0
-                    };
-                }
-                const u = dept.units[item.unitCode];
-                u.totalCount++;
-                if (item.category === 'past-paper') u.pastPapersCount++;
-                else if (item.category === 'cat') u.catsCount++;
-                else if (item.category === 'special') u.specialCount++;
-            }
-            return Object.values(institutions).map(inst => ({
-                ...inst,
-                faculties: Object.values(inst.faculties).map(fac => ({
-                    ...fac,
-                    departments: Object.values(fac.departments).map(dept => ({
-                        ...dept,
-                        units: Object.values(dept.units)
-                    }))
-                }))
-            }));
-        }
-
         async function loadMaterials() {
             try {
-                let data = null;
-                try {
-                    const res = await fetch(`${API_BASE}/api/materials`);
-                    if (res.ok) {
-                        const parsed = await res.json();
-                        if (parsed && Array.isArray(parsed.materials) && parsed.materials.length > 0) {
-                            data = parsed;
-                        }
-                    }
-                } catch (apiErr) {
-                    console.warn('/api/materials not reachable, falling back to static /data/materials.json:', apiErr.message);
-                }
+                const params = new URLSearchParams();
+                if (currentFilters.q) params.append('q', currentFilters.q);
+                if (currentFilters.university) params.append('university', currentFilters.university);
+                if (currentFilters.faculty) params.append('faculty', currentFilters.faculty);
+                if (currentFilters.type) params.append('type', currentFilters.type);
+                if (currentFilters.year) params.append('year', currentFilters.year);
+                params.append('limit', currentLimit);
+                params.append('offset', currentOffset);
 
-                if (!data) {
-                    try {
-                        const staticRes = await fetch(`${API_BASE}/data/materials.json`);
-                        if (staticRes.ok) {
-                            const rawItems = await staticRes.json();
-                            if (Array.isArray(rawItems) && rawItems.length > 0) {
-                                data = {
-                                    materials: rawItems,
-                                    institutionsTree: buildInstitutionsTree(rawItems)
-                                };
-                            }
-                        }
-                    } catch (staticErr) {
-                        console.error('Failed to load static /data/materials.json fallback:', staticErr);
-                    }
-                }
+                const res = await fetch(`${API_BASE}/api/materials?${params}`);
+                if (!res.ok) throw new Error('Failed to load catalog.');
+                const data = await res.json();
 
-                if (data && data.materials && data.materials.length > 0) {
-                    allMaterials = data.materials;
-                    institutionsTree = data.institutionsTree || buildInstitutionsTree(allMaterials);
-                    document.getElementById('totalDocsCount').innerText = `${allMaterials.length} items`;
-                    renderHierarchy();
-                    renderSubFoldersGrid();
-                    renderFilesGrid();
-                } else {
-                    throw new Error('No examination documents found.');
-                }
+                allDocuments = data.documents || [];
+                currentTotal = data.total || 0;
+                currentHasMore = data.hasMore || false;
+                currentOffset = data.offset || 0;
+                currentLimit = data.limit || 100;
+
+                document.getElementById('totalDocsCount').innerText = currentTotal + ' items';
+
+                buildHierarchyFromDocuments(allDocuments);
+                renderHierarchy();
+                renderSubFoldersGrid();
+                renderFilesGrid();
+                renderPagination();
             } catch (err) {
                 console.error('Failed to load materials:', err);
                 showToast('Failed to load exam catalog.', 'error');
             }
+        }
+
+        function buildHierarchyFromDocuments(docs) {
+            const unis = {};
+            for (const d of docs) {
+                const uniName = d.university || 'University';
+                if (!unis[uniName]) unis[uniName] = { id: slug(uniName), name: uniName, faculties: {}, courses: [], units: [] };
+                const uni = unis[uniName];
+
+                if (d.faculty && !uni.faculties[d.faculty]) {
+                    uni.faculties[d.faculty] = { id: slug(d.faculty), name: d.faculty, courses: [], units: [] };
+                }
+                if (d.course && !uni.courses.find(c => c.name === d.course)) {
+                    uni.courses.push({ id: slug(d.course), name: d.course, code: d.unitCode || '', faculty_id: d.faculty ? slug(d.faculty) : null });
+                }
+                if (d.unit && !uni.units.find(u => u.name === d.unit)) {
+                    uni.units.push({ id: slug(d.unit), name: d.unit, code: d.unitCode || '', course_id: d.course ? slug(d.course) : null });
+                }
+            }
+            return Object.values(unis).map(u => ({
+                ...u,
+                faculties: Object.values(u.faculties)
+            }));
         }
 
         function renderHierarchy() {
@@ -1354,97 +1329,133 @@
             const bc = document.getElementById('hierarchyBreadcrumb');
             container.innerHTML = '';
 
+            const docsByUni = {};
+            for (const d of allDocuments) {
+                const u = d.university || 'University';
+                if (!docsByUni[u]) docsByUni[u] = 0;
+                docsByUni[u]++;
+            }
+
             let bcHtml = '';
-            if (hierarchy.level === 'institutions') {
+            if (hierarchy.level === 'universities') {
                 bcHtml = '<span class="crumb active" onclick="resetHierarchy()">All Institutions</span>';
             } else if (hierarchy.level === 'faculties') {
-                const inst = institutionsTree.find(i => i.id === hierarchy.instId);
-                bcHtml = `<span class="crumb" onclick="goToLevel('institutions')">All Institutions</span>
+                const instName = allDocuments.find(d => d.university && slug(d.university) === hierarchy.uniId)?.university;
+                bcHtml = `<span class="crumb" onclick="goToLevel('universities')">All Institutions</span>
                           <span class="crumb-sep">&gt;</span>
-                          <span class="crumb active">${escapeHtml(inst ? inst.name : '')}</span>`;
-            } else if (hierarchy.level === 'departments') {
-                const inst = institutionsTree.find(i => i.id === hierarchy.instId);
-                const fac = inst && inst.faculties.find(f => f.id === hierarchy.facId);
-                bcHtml = `<span class="crumb" onclick="goToLevel('institutions')">All Institutions</span>
+                          <span class="crumb active">${escapeHtml(instName || '')}</span>`;
+            } else if (hierarchy.level === 'courses') {
+                bcHtml = `<span class="crumb" onclick="goToLevel('universities')">All Institutions</span>
                           <span class="crumb-sep">&gt;</span>
-                          <span class="crumb" onclick="goToLevel('faculties', '${hierarchy.instId}')">${escapeHtml(inst ? inst.name : '')}</span>
+                          <span class="crumb" onclick="goToLevel('faculties', '${hierarchy.uniId}')">${escapeHtml(allDocuments.find(d => d.university && slug(d.university) === hierarchy.uniId)?.university || '')}</span>
                           <span class="crumb-sep">&gt;</span>
-                          <span class="crumb active">${escapeHtml(fac ? fac.name : '')}</span>`;
+                          <span class="crumb active">${escapeHtml(allDocuments.find(d => d.course && slug(d.course) === hierarchy.courseId)?.course || '')}</span>`;
             } else if (hierarchy.level === 'units') {
-                const inst = institutionsTree.find(i => i.id === hierarchy.instId);
-                const fac = inst && inst.faculties.find(f => f.id === hierarchy.facId);
-                const dept = fac && fac.departments.find(d => d.id === hierarchy.deptId);
-                bcHtml = `<span class="crumb" onclick="goToLevel('institutions')">All Institutions</span>
+                bcHtml = `<span class="crumb" onclick="goToLevel('universities')">All Institutions</span>
                           <span class="crumb-sep">&gt;</span>
-                          <span class="crumb" onclick="goToLevel('faculties', '${hierarchy.instId}')">${escapeHtml(inst ? inst.name : '')}</span>
+                          <span class="crumb" onclick="goToLevel('faculties', '${hierarchy.uniId}')">${escapeHtml(allDocuments.find(d => d.university && slug(d.university) === hierarchy.uniId)?.university || '')}</span>
                           <span class="crumb-sep">&gt;</span>
-                          <span class="crumb" onclick="goToLevel('departments', '${hierarchy.instId}', '${hierarchy.facId}')">${escapeHtml(fac ? fac.name : '')}</span>
+                          <span class="crumb" onclick="goToLevel('courses', '${hierarchy.uniId}', '${hierarchy.courseId}')">${escapeHtml(allDocuments.find(d => d.course && slug(d.course) === hierarchy.courseId)?.course || '')}</span>
                           <span class="crumb-sep">&gt;</span>
-                          <span class="crumb active">${escapeHtml(dept ? dept.name : '')}</span>`;
+                          <span class="crumb active">${escapeHtml(allDocuments.find(d => d.unit && slug(d.unit) === hierarchy.unitId)?.unit || '')}</span>`;
             }
             bc.innerHTML = bcHtml;
 
-            if (hierarchy.level === 'institutions') {
-                institutionsTree.forEach(inst => {
+            if (hierarchy.level === 'universities') {
+                const unis = {};
+                for (const d of allDocuments) {
+                    const u = d.university || 'University';
+                    if (!unis[u]) unis[u] = { name: u, faculties: new Set(), count: 0 };
+                    unis[u].count++;
+                    if (d.faculty) unis[u].faculties.add(d.faculty);
+                }
+                Object.entries(unis).forEach(([name, data]) => {
                     const item = document.createElement('li');
                     item.className = 'hierarchy-item inst';
-                    item.onclick = () => goToLevel('faculties', inst.id);
-                    const facCount = inst.faculties.length;
-                    const matCount = inst.faculties.reduce((s, f) => s + f.departments.reduce((d, dept) => d + dept.units.reduce((u, unit) => u + unit.totalCount, 0), 0), 0);
+                    item.onclick = () => goToLevel('faculties', slug(name));
                     item.innerHTML = `
                         <div class="hierarchy-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg></div>
-                        <span class="hierarchy-name">${escapeHtml(inst.name)}</span>
-                        <span class="badge-count">${facCount} Faculties</span>
+                        <span class="hierarchy-name">${escapeHtml(name)}</span>
+                        <span class="badge-count">${data.faculties.size} Faculties &bull; ${data.count} documents</span>
                     `;
                     container.appendChild(item);
                 });
             } else if (hierarchy.level === 'faculties') {
-                const inst = institutionsTree.find(i => i.id === hierarchy.instId);
-                if (!inst) return;
-                inst.faculties.forEach(fac => {
+                const facs = {};
+                for (const d of allDocuments) {
+                    if (slug(d.university) !== hierarchy.uniId) continue;
+                    if (!d.faculty) continue;
+                    if (!facs[d.faculty]) facs[d.faculty] = { name: d.faculty, count: 0 };
+                    facs[d.faculty].count++;
+                }
+                Object.entries(facs).forEach(([name, data]) => {
                     const item = document.createElement('li');
                     item.className = 'hierarchy-item fac';
-                    item.onclick = () => goToLevel('departments', hierarchy.instId, fac.id);
-                    const deptCount = fac.departments.length;
+                    item.onclick = () => goToLevel('courses', hierarchy.uniId, slug(name));
                     item.innerHTML = `
                         <div class="hierarchy-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg></div>
-                        <span class="hierarchy-name">${escapeHtml(fac.name)}</span>
-                        <span class="badge-count">${deptCount} Departments</span>
+                        <span class="hierarchy-name">${escapeHtml(name)}</span>
+                        <span class="badge-count">${data.count} documents</span>
                     `;
                     container.appendChild(item);
                 });
-            } else if (hierarchy.level === 'departments') {
-                const inst = institutionsTree.find(i => i.id === hierarchy.instId);
-                const fac = inst && inst.faculties.find(f => f.id === hierarchy.facId);
-                if (!fac) return;
-                fac.departments.forEach(dept => {
+            } else if (hierarchy.level === 'courses') {
+                const courses = {};
+                for (const d of allDocuments) {
+                    if (slug(d.university) !== hierarchy.uniId) continue;
+                    if (!d.course) continue;
+                    if (!courses[d.course]) courses[d.course] = { name: d.course, code: d.unitCode || '', count: 0 };
+                    courses[d.course].count++;
+                }
+                Object.entries(courses).forEach(([name, data]) => {
                     const item = document.createElement('li');
                     item.className = 'hierarchy-item dept';
-                    item.onclick = () => goToLevel('units', hierarchy.instId, hierarchy.facId, dept.id);
+                    item.onclick = () => goToLevel('units', hierarchy.uniId, hierarchy.facultyId, slug(name));
                     item.innerHTML = `
                         <div class="hierarchy-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="21" x2="21" y2="21"></line></svg></div>
-                        <span class="hierarchy-name">${escapeHtml(dept.name)}</span>
-                        <span class="badge-count">${dept.units.length} Units</span>
+                        <span class="hierarchy-name">${escapeHtml(name)} ${data.code ? '(' + escapeHtml(data.code) + ')' : ''}</span>
+                        <span class="badge-count">${data.count} documents</span>
                     `;
                     container.appendChild(item);
                 });
             } else if (hierarchy.level === 'units') {
-                const inst = institutionsTree.find(i => i.id === hierarchy.instId);
-                const fac = inst && inst.faculties.find(f => f.id === hierarchy.facId);
-                const dept = fac && fac.departments.find(d => d.id === hierarchy.deptId);
-                if (!dept) return;
-                dept.units.forEach(unit => {
+                const units = {};
+                for (const d of allDocuments) {
+                    if (slug(d.university) !== hierarchy.uniId) continue;
+                    if (!d.unit) continue;
+                    if (!units[d.unit]) units[d.unit] = { name: d.unit, code: d.unitCode || '', count: 0 };
+                    units[d.unit].count++;
+                }
+                Object.entries(units).forEach(([name, data]) => {
                     const item = document.createElement('li');
                     item.className = 'hierarchy-item unit';
-                    item.onclick = () => goToUnit(hierarchy.instId, hierarchy.facId, hierarchy.deptId, unit.code);
+                    item.onclick = () => goToUnit(hierarchy.uniId, hierarchy.facultyId, hierarchy.courseId, slug(name));
                     item.innerHTML = `
                         <div class="hierarchy-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></div>
-                        <span class="hierarchy-name">${escapeHtml(unit.code)} - ${escapeHtml(unit.name)}</span>
-                        <span class="badge-count">${unit.totalCount}</span>
+                        <span class="hierarchy-name">${escapeHtml(data.code || name)} - ${escapeHtml(name)}</span>
+                        <span class="badge-count">${data.count}</span>
                     `;
                     container.appendChild(item);
                 });
             }
+        }
+
+        function renderContent() {
+            const title = document.getElementById('currentFolderBreadcrumb');
+            const heading = document.getElementById('filesSectionHeading');
+            let text = 'All Resources';
+            if (hierarchy.level === 'faculties') {
+                const d = allDocuments.find(x => x.university && slug(x.university) === hierarchy.uniId);
+                text = d ? d.university : 'Institution';
+            } else if (hierarchy.level === 'courses') {
+                const d = allDocuments.find(x => x.course && slug(x.course) === hierarchy.courseId);
+                text = d ? d.course : 'Course';
+            } else if (hierarchy.level === 'units') {
+                const d = allDocuments.find(x => x.unit && slug(x.unit) === hierarchy.unitId);
+                text = d ? d.unit : 'Unit';
+            }
+            title.innerText = text;
+            heading.innerText = text + ' Documents';
         }
 
         function renderSubFoldersGrid() {
@@ -1452,195 +1463,104 @@
             const heading = document.getElementById('foldersSectionHeading');
             container.innerHTML = '';
 
-            if (hierarchy.level === 'institutions') {
+            if (hierarchy.level === 'universities') {
                 heading.innerText = 'Universities & Institutions';
-                institutionsTree.forEach(inst => {
+                const unis = {};
+                for (const d of allDocuments) {
+                    const u = d.university || 'University';
+                    if (!unis[u]) unis[u] = { name: u, count: 0, faculties: new Set() };
+                    unis[u].count++;
+                    if (d.faculty) unis[u].faculties.add(d.faculty);
+                }
+                Object.entries(unis).forEach(([name, data]) => {
                     const card = document.createElement('div');
                     card.className = 'folder-card';
-                    card.onclick = () => goToLevel('faculties', inst.id);
-                    const facCount = inst.faculties.length;
-                    const matCount = inst.faculties.reduce((s, f) => s + f.departments.reduce((d, dept) => d + dept.units.reduce((u, unit) => u + unit.totalCount, 0), 0), 0);
+                    card.onclick = () => goToLevel('faculties', slug(name));
                     card.innerHTML = `
                         <div class="folder-top">
                             <div class="folder-icon inst">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>
                             </div>
-                            <span class="badge-count">${facCount} Faculties</span>
+                            <span class="badge-count">${data.faculties.size} Faculties</span>
                         </div>
-                        <div class="folder-name">${escapeHtml(inst.name)}</div>
-                        <div class="folder-meta">
-                            <span>${matCount} materials</span>
-                        </div>
+                        <div class="folder-name">${escapeHtml(name)}</div>
+                        <div class="folder-meta"><span>${data.count} documents</span></div>
                     `;
                     container.appendChild(card);
                 });
             } else if (hierarchy.level === 'faculties') {
-                const inst = institutionsTree.find(i => i.id === hierarchy.instId);
-                heading.innerText = `${inst ? inst.name : 'Institution'} - Faculties`;
-                inst.faculties.forEach(fac => {
+                heading.innerText = 'Faculties';
+                const facs = {};
+                for (const d of allDocuments) {
+                    if (slug(d.university) !== hierarchy.uniId) continue;
+                    if (!d.faculty) continue;
+                    if (!facs[d.faculty]) facs[d.faculty] = { name: d.faculty, count: 0 };
+                    facs[d.faculty].count++;
+                }
+                Object.entries(facs).forEach(([name, data]) => {
                     const card = document.createElement('div');
-                    card.className = `folder-card fac ${currentUnit === null ? '' : ''}`;
-                    card.onclick = () => goToLevel('departments', hierarchy.instId, fac.id);
-                    const deptCount = fac.departments.length;
+                    card.className = 'folder-card fac';
+                    card.onclick = () => goToLevel('courses', hierarchy.uniId, slug(name));
                     card.innerHTML = `
                         <div class="folder-top">
                             <div class="folder-icon fac">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
                             </div>
-                            <span class="badge-count">${deptCount} Depts</span>
+                            <span class="badge-count">${data.count} documents</span>
                         </div>
-                        <div class="folder-name">${escapeHtml(fac.name)}</div>
-                        <div class="folder-meta">
-                            <span>${deptCount} departments</span>
-                        </div>
+                        <div class="folder-name">${escapeHtml(name)}</div>
                     `;
                     container.appendChild(card);
                 });
-            } else if (hierarchy.level === 'departments') {
-                const inst = institutionsTree.find(i => i.id === hierarchy.instId);
-                const fac = inst && inst.faculties.find(f => f.id === hierarchy.facId);
-                heading.innerText = `${fac ? fac.name : 'Faculty'} - Departments`;
-                fac.departments.forEach(dept => {
+            } else if (hierarchy.level === 'courses') {
+                heading.innerText = 'Courses';
+                const courses = {};
+                for (const d of allDocuments) {
+                    if (slug(d.university) !== hierarchy.uniId) continue;
+                    if (!d.course) continue;
+                    if (!courses[d.course]) courses[d.course] = { name: d.course, code: d.unitCode || '', count: 0 };
+                    courses[d.course].count++;
+                }
+                Object.entries(courses).forEach(([name, data]) => {
                     const card = document.createElement('div');
                     card.className = 'folder-card dept';
-                    card.onclick = () => goToLevel('units', hierarchy.instId, hierarchy.facId, dept.id);
+                    card.onclick = () => goToLevel('units', hierarchy.uniId, hierarchy.facultyId, slug(name));
                     card.innerHTML = `
                         <div class="folder-top">
                             <div class="folder-icon dept">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="21" x2="21" y2="21"></line></svg>
                             </div>
-                            <span class="badge-count">${dept.units.length} Units</span>
+                            <span class="badge-count">${data.count} documents</span>
                         </div>
-                        <div class="folder-name">${escapeHtml(dept.name)}</div>
-                        <div class="folder-meta">
-                            <span>${dept.units.length} units</span>
-                        </div>
+                        <div class="folder-name">${escapeHtml(name)} ${data.code ? '(' + escapeHtml(data.code) + ')' : ''}</div>
                     `;
                     container.appendChild(card);
                 });
             } else if (hierarchy.level === 'units') {
-                const inst = institutionsTree.find(i => i.id === hierarchy.instId);
-                const fac = inst && inst.faculties.find(f => f.id === hierarchy.facId);
-                const dept = fac && fac.departments.find(d => d.id === hierarchy.deptId);
-                heading.innerText = `${dept ? dept.name : 'Department'} - Units`;
-                dept.units.forEach(unit => {
+                heading.innerText = 'Units';
+                const units = {};
+                for (const d of allDocuments) {
+                    if (slug(d.university) !== hierarchy.uniId) continue;
+                    if (!d.unit) continue;
+                    if (!units[d.unit]) units[d.unit] = { name: d.unit, code: d.unitCode || '', count: 0 };
+                    units[d.unit].count++;
+                }
+                Object.entries(units).forEach(([name, data]) => {
                     const card = document.createElement('div');
                     card.className = 'folder-card unit';
-                    card.onclick = () => goToUnit(hierarchy.instId, hierarchy.facId, hierarchy.deptId, unit.code);
+                    card.onclick = () => goToUnit(hierarchy.uniId, hierarchy.facultyId, hierarchy.courseId, slug(name));
                     card.innerHTML = `
                         <div class="folder-top">
                             <div class="folder-icon unit">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
                             </div>
-                            <span class="badge-count">${unit.totalCount}</span>
+                            <span class="badge-count">${data.count}</span>
                         </div>
-                        <div class="folder-name">${escapeHtml(unit.code)}: ${escapeHtml(unit.name)}</div>
-                        <div class="folder-meta">
-                            <span>PP: ${unit.pastPapersCount} | CAT: ${unit.catsCount} | Supp: ${unit.specialCount}</span>
-                        </div>
+                        <div class="folder-name">${escapeHtml(data.code || name)}: ${escapeHtml(name)}</div>
                     `;
                     container.appendChild(card);
                 });
             }
-        }
-
-        function escapeHtml(str) {
-            if (!str) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
-        }
-
-        function scoreAndSearchMaterials(materials, rawQuery) {
-            if (!rawQuery) return materials;
-            const q = rawQuery.toLowerCase().trim();
-            const compactQ = q.replace(/[^a-z0-9]/g, '');
-            const queryWords = q.split(/\s+/).filter(w => w.length > 0);
-            const scored = [];
-            materials.forEach(m => {
-                let score = 0;
-                const title = (m.title || '').toLowerCase();
-                const unitCode = (m.unitCode || '').toLowerCase();
-                const unitName = (m.unitName || '').toLowerCase();
-                const fileName = (m.fileName || '').toLowerCase();
-                const faculty = (m.faculty || '').toLowerCase();
-                const institution = (m.institution || '').toLowerCase();
-                const department = (m.department || '').toLowerCase();
-                const description = (m.description || '').toLowerCase();
-                const type = (m.type || '').toLowerCase();
-                const year = String(m.year || '');
-                const keywords = Array.isArray(m.keywords) ? m.keywords.map(k => k.toLowerCase()) : [];
-                const compactUnitCode = unitCode.replace(/[^a-z0-9]/g, '');
-                const compactTitle = title.replace(/[^a-z0-9]/g, '');
-                const compactFileName = fileName.replace(/[^a-z0-9]/g, '');
-                const compactUnitName = unitName.replace(/[^a-z0-9]/g, '');
-                const identityText = `${unitCode} ${unitName} ${title} ${fileName}`.toLowerCase();
-                const compactIdentity = identityText.replace(/[^a-z0-9]/g, '');
-                const combinedAll = [title, unitCode, unitName, fileName, faculty, institution, department, description, type, year, ...keywords].join(' ');
-                if (title === q) score += 500;
-                else if (title.includes(q)) score += 250;
-                if (unitCode === q) score += 450;
-                else if (unitCode.includes(q)) score += 220;
-                if (fileName === q) score += 400;
-                else if (fileName.includes(q)) score += 200;
-                if (unitName === q) score += 350;
-                else if (unitName.includes(q)) score += 180;
-                if (faculty.includes(q)) score += 80;
-                if (institution.includes(q)) score += 80;
-                if (department.includes(q)) score += 60;
-                if (description.includes(q)) score += 60;
-                if (type.includes(q)) score += 50;
-                if (compactQ.length >= 2) {
-                    if (compactUnitCode === compactQ) score += 400;
-                    else if (compactUnitCode.includes(compactQ) || compactQ.includes(compactUnitCode)) score += 220;
-                    if (compactFileName.includes(compactQ)) score += 180;
-                    if (compactTitle.includes(compactQ)) score += 160;
-                    if (compactUnitName.includes(compactQ)) score += 150;
-                    if (compactQ.length >= 4 && compactIdentity.includes(compactQ)) score += 100;
-                }
-                if (queryWords.length > 0) {
-                    let matchedCount = 0;
-                    queryWords.forEach(word => {
-                        const compactW = word.replace(/[^a-z0-9]/g, '');
-                        const inIdentity = identityText.includes(word) || (compactW && compactIdentity.includes(compactW));
-                        const inBody = combinedAll.includes(word) || keywords.some(k => k.includes(word));
-                        if (inIdentity) { matchedCount++; score += 50; }
-                        else if (inBody) { matchedCount++; score += 25; }
-                    });
-                    if (matchedCount === queryWords.length && queryWords.length > 1) {
-                        score += 250 + (queryWords.length * 30);
-                    }
-                }
-                if (keywords.length > 0) {
-                    keywords.forEach(kw => {
-                        if (kw === q) score += 150;
-                        else if (kw.includes(q) && q.length >= 3) score += 40;
-                    });
-                }
-                if (compactQ.length >= 2 && compactQ.length <= 6) {
-                    const unitWords = unitName.split(/[^a-zA-Z0-9]+/).filter(Boolean);
-                    const unitAcronym = unitWords.map(w => w[0].toLowerCase()).join('');
-                    if (unitAcronym === compactQ) score += 350;
-                    else if (unitAcronym.includes(compactQ)) score += 180;
-                    const titleWords = title.split(/[^a-zA-Z0-9]+/).filter(Boolean);
-                    const titleAcronym = titleWords.map(w => w[0].toLowerCase()).join('');
-                    if (titleAcronym === compactQ) score += 300;
-                    else if (titleAcronym.includes(compactQ)) score += 150;
-                }
-                if (score === 0 && compactQ.length >= 3) {
-                    let qIdx = 0;
-                    for (let i = 0; i < compactIdentity.length && qIdx < compactQ.length; i++) {
-                        if (compactIdentity[i] === compactQ[qIdx]) qIdx++;
-                    }
-                    if (qIdx === compactQ.length) score += 45;
-                }
-                if (score > 0) scored.push({ doc: m, score });
-            });
-            scored.sort((a, b) => b.score - a.score);
-            return scored.map(item => item.doc);
         }
 
         function renderFilesGrid() {
@@ -1649,14 +1569,14 @@
             container.innerHTML = '';
             const searchInput = document.getElementById('searchInput');
             const query = (searchInput ? searchInput.value : '').trim();
-            let filtered = [];
+
+            let filtered = allDocuments;
             if (query) {
                 document.body.classList.add('searching-active');
                 const clearBtn = document.getElementById('searchClearBtn');
                 if (clearBtn) clearBtn.style.display = 'flex';
                 const bannerQuery = document.getElementById('searchBannerQuery');
                 const bannerCount = document.getElementById('searchBannerCount');
-                filtered = scoreAndSearchMaterials(allMaterials, query);
                 if (bannerQuery) bannerQuery.innerText = `"${query}"`;
                 if (bannerCount) bannerCount.innerText = `(${filtered.length} documents found)`;
                 const heading = document.getElementById('filesSectionHeading');
@@ -1667,24 +1587,22 @@
                 if (clearBtn) clearBtn.style.display = 'none';
                 const heading = document.getElementById('filesSectionHeading');
                 if (heading) heading.innerText = 'Available PDF Documents';
-                filtered = allMaterials;
-                if (hierarchy.level === 'faculties' && hierarchy.instId) {
-                    const inst = institutionsTree.find(i => i.id === hierarchy.instId);
-                    const facIds = inst ? inst.faculties.map(f => f.id) : [];
-                    filtered = filtered.filter(m => facIds.includes(m.facultyId));
-                }
-                if (hierarchy.level === 'departments' && hierarchy.facId) {
-                    const fac = institutionsTree.find(i => i.id === hierarchy.instId)?.faculties.find(f => f.id === hierarchy.facId);
-                    const deptIds = fac ? fac.departments.map(d => d.id) : [];
-                    filtered = filtered.filter(m => deptIds.includes(m.departmentId));
-                }
-                if (hierarchy.level === 'units' && hierarchy.unitCode) {
-                    filtered = filtered.filter(m => m.unitCode === hierarchy.unitCode);
-                }
-                if (currentCategory !== 'all') {
-                    filtered = filtered.filter(m => m.category === currentCategory);
-                }
             }
+
+            if (currentCategory !== 'all') {
+                filtered = filtered.filter(m => m.type === currentCategory);
+            }
+
+            if (hierarchy.level === 'faculties' && hierarchy.uniId) {
+                filtered = filtered.filter(d => d.university && slug(d.university) === hierarchy.uniId);
+            }
+            if (hierarchy.level === 'courses' && hierarchy.courseId) {
+                filtered = filtered.filter(d => d.course && slug(d.course) === hierarchy.courseId);
+            }
+            if (hierarchy.level === 'units' && hierarchy.unitId) {
+                filtered = filtered.filter(d => d.unit && slug(d.unit) === hierarchy.unitId);
+            }
+
             countLabel.innerText = `${filtered.length} documents`;
             if (filtered.length === 0) {
                 container.innerHTML = `
@@ -1703,7 +1621,9 @@
             }
             filtered.forEach(doc => {
                 const card = document.createElement('div');
-                card.className = `file-card ${doc.category}`;
+                const typeClass = (doc.type || 'other').replace(/\s+/g, '_').toLowerCase();
+                card.className = `file-card ${typeClass}`;
+                const fileSizeKB = doc.fileSize ? Math.round(doc.fileSize / 1024) + ' KB' : 'PDF';
                 card.innerHTML = `
                     <div class="file-header">
                         <div class="pdf-icon-badge">
@@ -1715,16 +1635,20 @@
                         </div>
                         <div class="file-info">
                             <h4 class="file-title">${escapeHtml(doc.title)}</h4>
+                            <div class="file-unit-tag">${escapeHtml(doc.unitCode || '')} &bull; ${escapeHtml(doc.unit || '')}</div>
                         </div>
+                    </div>
+                    <div class="file-desc">${escapeHtml(doc.description || 'Academic examination resource.')}</div>
+                    <div class="file-specs">
+                        <div class="spec-item"><span>University:</span> ${escapeHtml(doc.university || '')}</div>
+                        <div class="spec-item"><span>Faculty:</span> ${escapeHtml(doc.faculty || '')}</div>
+                        <div class="spec-item"><span>Year:</span> ${escapeHtml(doc.academicYear || '')}</div>
+                        <div class="spec-item"><span>Size:</span> ${fileSizeKB}</div>
                     </div>
                     <div class="file-footer">
                         <div class="file-actions">
-                            <button class="btn-preview" onclick="openPreview('${doc.id}')" title="Preview">
-                                Preview
-                            </button>
-                            <button class="btn-view" onclick="viewDocumentById('${doc.id}')">
-                                View PDF
-                            </button>
+                            <button class="btn-preview" onclick="openPreview('${doc.id}')" title="Preview">Preview</button>
+                            <button class="btn-view" onclick="viewDocumentById('${doc.id}')">View PDF</button>
                         </div>
                     </div>
                 `;
@@ -1732,169 +1656,132 @@
             });
         }
 
-        let activeSuggestionIndex = -1;
-        function updateSearchSuggestions(query) {
-            const dropdown = document.getElementById('searchSuggestionsDropdown');
-            if (!dropdown) return;
-            const q = (query || '').trim();
-            if (!q) { dropdown.style.display = 'none'; dropdown.innerHTML = ''; activeSuggestionIndex = -1; return; }
-            const results = scoreAndSearchMaterials(allMaterials, q);
-            if (results.length === 0) {
-                dropdown.innerHTML = `<div style="padding:14px; text-align:center; color:var(--text-muted); font-size:13px;">No instant suggestions for "${escapeHtml(q)}"</div>`;
-                dropdown.style.display = 'block'; activeSuggestionIndex = -1; return;
-            }
-            const topResults = results.slice(0, 6);
-            let html = `<div class="suggestion-header"><span>Suggested Exam Documents (${results.length})</span><span>Press Enter to Search</span></div>`;
-            topResults.forEach((doc, idx) => {
-                const badgeClass = doc.category === 'past-paper' ? 'past-paper' : (doc.category === 'cat' ? 'cat' : 'special');
-                html += `<div class="suggestion-item" data-index="${idx}" onclick="selectSuggestion('${doc.id}')">
-                    <div style="min-width:0; flex:1;">
-                        <div class="suggestion-title">${escapeHtml(doc.title)}</div>
-                        <div class="suggestion-subtitle">${escapeHtml(doc.unitCode)} &bull; ${escapeHtml(doc.unitName || doc.faculty)}</div>
-                    </div>
-                    <span class="suggestion-badge ${badgeClass}">${doc.type}</span>
-                </div>`;
-            });
-            dropdown.innerHTML = html;
-            dropdown.style.display = 'block';
-            activeSuggestionIndex = -1;
+        function renderPagination() {
+            const container = document.getElementById('paginationContainer');
+            container.innerHTML = '';
+            if (!currentHasMore && currentOffset === 0) return;
+            const prev = document.createElement('button');
+            prev.className = 'pagination-btn';
+            prev.innerText = 'Prev';
+            prev.disabled = currentOffset === 0;
+            prev.onclick = () => { currentOffset = Math.max(0, currentOffset - currentLimit); loadMaterials(); };
+            container.appendChild(prev);
+            const pageInfo = document.createElement('span');
+            pageInfo.style.fontSize = '13px'; pageInfo.style.color = 'var(--text-muted)';
+            pageInfo.innerText = `Showing ${currentOffset + 1}-${Math.min(currentOffset + currentLimit, currentTotal)} of ${currentTotal}`;
+            container.appendChild(pageInfo);
+            const next = document.createElement('button');
+            next.className = 'pagination-btn';
+            next.disabled = !currentHasMore;
+            next.innerText = 'Next';
+            next.onclick = () => { currentOffset += currentLimit; loadMaterials(); };
+            container.appendChild(next);
         }
-        function selectSuggestion(docId) {
-            const doc = allMaterials.find(m => m.id === docId);
-            if (!doc) return;
-            const input = document.getElementById('searchInput');
-            if (input) input.value = doc.title;
-            const dropdown = document.getElementById('searchSuggestionsDropdown');
-            if (dropdown) dropdown.style.display = 'none';
-            renderFilesGrid();
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
         }
-        function clearSearch() {
-            const input = document.getElementById('searchInput');
-            if (input) input.value = '';
-            const clearBtn = document.getElementById('searchClearBtn');
-            if (clearBtn) clearBtn.style.display = 'none';
-            const dropdown = document.getElementById('searchSuggestionsDropdown');
-            if (dropdown) { dropdown.style.display = 'none'; dropdown.innerHTML = ''; }
-            document.body.classList.remove('searching-active');
-            renderFilesGrid();
-            if (input) input.focus();
+        function slug(value) {
+            return String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 90);
         }
-        function goToLevel(level, instId, facId, deptId) {
+
+        function goToLevel(level, uniId, facultyId, courseId) {
             hierarchy.level = level;
-            hierarchy.instId = instId || null;
-            hierarchy.facId = facId || null;
-            hierarchy.deptId = deptId || null;
-            hierarchy.unitCode = null;
+            hierarchy.uniId = uniId || null;
+            hierarchy.facultyId = facultyId || null;
+            hierarchy.courseId = courseId || null;
+            hierarchy.unitId = null;
+            currentOffset = 0;
             renderHierarchy();
             renderSubFoldersGrid();
+            renderContent();
             renderFilesGrid();
+            renderPagination();
         }
-        function goToUnit(instId, facId, deptId, unitCode) {
+
+        function goToUnit(uniId, facultyId, courseId, unitId) {
             hierarchy.level = 'units';
-            hierarchy.instId = instId;
-            hierarchy.facId = facId;
-            hierarchy.deptId = deptId;
-            hierarchy.unitCode = unitCode;
+            hierarchy.uniId = uniId;
+            hierarchy.facultyId = facultyId;
+            hierarchy.courseId = courseId;
+            hierarchy.unitId = unitId;
+            currentOffset = 0;
             renderHierarchy();
             renderSubFoldersGrid();
+            renderContent();
             renderFilesGrid();
+            renderPagination();
         }
+
         function resetHierarchy() {
-            hierarchy = { level: 'institutions', instId: null, facId: null, deptId: null, unitCode: null };
+            hierarchy = { level: 'universities', uniId: null, facultyId: null, courseId: null, unitId: null };
+            currentOffset = 0;
             renderHierarchy();
             renderSubFoldersGrid();
+            renderContent();
             renderFilesGrid();
+            renderPagination();
         }
+
         function filterByCategory(cat) {
             currentCategory = cat;
             document.querySelectorAll('.view-filters .filter-btn').forEach(btn => {
                 btn.classList.toggle('active', btn.getAttribute('data-cat') === cat);
             });
+            currentOffset = 0;
             renderFilesGrid();
+            renderPagination();
         }
-        function updateBreadcrumbs() {
-            const bc = document.getElementById('currentFolderBreadcrumb');
-            let text = 'All Resources';
-            if (hierarchy.level === 'faculties') {
-                const inst = institutionsTree.find(i => i.id === hierarchy.instId);
-                text = inst ? inst.name : 'Institution';
-            } else if (hierarchy.level === 'departments') {
-                const inst = institutionsTree.find(i => i.id === hierarchy.instId);
-                const fac = inst && inst.faculties.find(f => f.id === hierarchy.facId);
-                text = `${fac ? fac.name : 'Faculty'} > ${inst ? inst.name : 'Institution'}`;
-            } else if (hierarchy.level === 'units') {
-                const inst = institutionsTree.find(i => i.id === hierarchy.instId);
-                const fac = inst && inst.faculties.find(f => f.id === hierarchy.facId);
-                const dept = fac && fac.departments.find(d => d.id === hierarchy.deptId);
-                text = `${dept ? dept.name : 'Department'} > ${fac ? fac.name : 'Faculty'} > ${inst ? inst.name : 'Institution'}`;
-            }
-            if (currentCategory !== 'all') {
-                const catNames = { 'past-paper': 'Past Papers', 'cat': 'CATs', 'special': 'Special Exams' };
-                text += ` [${catNames[currentCategory] || currentCategory}]`;
-            }
-            bc.innerText = text;
-        }
+
         function setupSearch() {
             const input = document.getElementById('searchInput');
             const dropdown = document.getElementById('searchSuggestionsDropdown');
             if (!input) return;
+            let debounce;
             input.addEventListener('input', () => {
-                renderFilesGrid();
-                updateSearchSuggestions(input.value);
-            });
-            input.addEventListener('focus', () => {
-                if (input.value.trim().length > 0) updateSearchSuggestions(input.value);
+                const q = input.value.trim();
+                currentFilters.q = q;
+                currentOffset = 0;
+                clearTimeout(debounce);
+                debounce = setTimeout(() => loadMaterials(), 300);
+                if (dropdown) {
+                    if (q) { dropdown.style.display = 'block'; dropdown.innerHTML = '<div style="padding:14px; color:var(--text-muted); font-size:13px;">Searching...</div>'; }
+                    else { dropdown.style.display = 'none'; }
+                }
             });
             input.addEventListener('keydown', (e) => {
-                if (!dropdown || dropdown.style.display === 'none') return;
-                const items = dropdown.querySelectorAll('.suggestion-item');
-                if (!items.length) return;
-                if (e.key === 'ArrowDown') {
-                    e.preventDefault();
-                    activeSuggestionIndex = (activeSuggestionIndex + 1) % items.length;
-                    items.forEach((it, idx) => it.classList.toggle('active', idx === activeSuggestionIndex));
-                    if (items[activeSuggestionIndex]) items[activeSuggestionIndex].scrollIntoView({ block: 'nearest' });
-                } else if (e.key === 'ArrowUp') {
-                    e.preventDefault();
-                    activeSuggestionIndex = (activeSuggestionIndex - 1 + items.length) % items.length;
-                    items.forEach((it, idx) => it.classList.toggle('active', idx === activeSuggestionIndex));
-                    if (items[activeSuggestionIndex]) items[activeSuggestionIndex].scrollIntoView({ block: 'nearest' });
-                } else if (e.key === 'Enter') {
-                    if (activeSuggestionIndex >= 0 && items[activeSuggestionIndex]) {
-                        e.preventDefault(); items[activeSuggestionIndex].click();
-                    } else { dropdown.style.display = 'none'; }
-                } else if (e.key === 'Escape') {
-                    dropdown.style.display = 'none'; activeSuggestionIndex = -1;
-                }
+                if (e.key === 'Enter') { e.preventDefault(); loadMaterials(); }
             });
             document.addEventListener('click', (e) => {
                 const navSearch = document.querySelector('.nav-search');
                 if (navSearch && !navSearch.contains(e.target)) {
                     if (dropdown) dropdown.style.display = 'none';
-                    activeSuggestionIndex = -1;
                 }
             });
         }
+
+        function clearSearch() {
+            const input = document.getElementById('searchInput');
+            if (input) input.value = '';
+            currentFilters.q = '';
+            currentOffset = 0;
+            const clearBtn = document.getElementById('searchClearBtn');
+            if (clearBtn) clearBtn.style.display = 'none';
+            const dropdown = document.getElementById('searchSuggestionsDropdown');
+            if (dropdown) { dropdown.style.display = 'none'; dropdown.innerHTML = ''; }
+            document.body.classList.remove('searching-active');
+            loadMaterials();
+        }
+
         function openPreview(docId) {
-            const doc = allMaterials.find(m => m.id === docId);
+            const doc = allDocuments.find(d => d.id === docId);
             if (!doc) return;
             activePreviewDoc = doc;
             document.getElementById('previewTitle').innerText = doc.title;
-            document.getElementById('previewCategoryBadge').innerText = doc.type;
-            document.getElementById('previewFormat').innerText = `Verified PDF (${doc.pages} Pages, ${doc.fileSize})`;
-            document.getElementById('previewDescription').innerText = doc.description;
-            const qList = document.getElementById('previewQuestionsList');
-            qList.innerHTML = '';
-            if (doc.previewQuestions && doc.previewQuestions.length > 0) {
-                doc.previewQuestions.forEach(q => {
-                    const p = document.createElement('p');
-                    p.style.marginBottom = '8px';
-                    p.innerText = q;
-                    qList.appendChild(p);
-                });
-            } else {
-                qList.innerHTML = '<p>1. Compulsory questions with marking guide included.</p>';
-            }
+            document.getElementById('previewCategoryBadge').innerText = (doc.type || 'Past Paper').replace(/_/g, ' ');
+            document.getElementById('previewFormat').innerText = `Verified PDF (${Math.round(doc.fileSize / 1024)} KB)`;
+            document.getElementById('previewDescription').innerText = doc.description || 'Academic examination resource.';
             document.getElementById('previewModal').classList.add('active');
         }
         function closePreviewModal() {
@@ -1905,17 +1792,9 @@
             if (activePreviewDoc) viewDocumentById(activePreviewDoc.id);
         }
         function viewDocumentById(docId) {
-            const doc = allMaterials.find(m => m.id === docId);
+            const doc = allDocuments.find(d => d.id === docId);
             if (!doc) return;
-            window.open(`${API_BASE}/api/documents/download/${doc.id}`, '_blank');
-        }
-        function setupLiveUpdates() {
-            if (!window.EventSource) return;
-            try {
-                const evtSource = new EventSource(`${API_BASE}/api/stream`);
-                evtSource.addEventListener('material-added', () => { loadMaterials(); });
-                evtSource.onerror = () => { evtSource.close(); };
-            } catch {}
+            window.open(doc.downloadUrl, '_blank');
         }
         function showToast(message, type = 'info') {
             const container = document.getElementById('toastContainer');
